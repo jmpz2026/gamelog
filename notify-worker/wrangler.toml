@@ -1,0 +1,13 @@
+name = "gamelog-notify"
+main = "src/index.ts"
+compatibility_date = "2025-11-01"
+
+# Variables públicas (no secretas).
+[vars]
+REMITENTE_NOMBRE = "GameLog"
+
+# Secretos: se cargan con `wrangler secret put <NOMBRE>` (nunca en este archivo):
+#   BREVO_API_KEY    key de la API de Brevo (SMTP & API > API Keys)
+#   NOTIFY_SECRET    secreto compartido con el backend (header X-Notify-Secret)
+#   REMITENTE_EMAIL  email verificado como remitente en Brevo
+# En local van en .dev.vars (ignorado por git), ver .dev.vars.example.

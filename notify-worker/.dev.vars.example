@@ -1,0 +1,4 @@
+# Copiar a .dev.vars (ignorado por git) para `wrangler dev`.
+BREVO_API_KEY=
+NOTIFY_SECRET=
+REMITENTE_EMAIL=

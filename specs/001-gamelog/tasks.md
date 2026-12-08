@@ -19,9 +19,9 @@ Responsable: **A** = backend, BD y worker · **B** = frontend y agente.
 - [x] T11 Tests de servicio (estados y fechas, duplicados, estadísticas)
 
 ## Fase 2 — Worker de notificaciones (A) [P]
-- [ ] T12 Proyecto Wrangler `gamelog-notify` (TypeScript)
-- [ ] T13 `POST /notify`: validar secreto y cuerpo, plantillas HTML, llamada a Brevo
-- [ ] T14 Prueba con `wrangler dev` + `curl`
+- [x] T12 Proyecto Wrangler `gamelog-notify` (TypeScript)
+- [x] T13 `POST /notify`: validar secreto y cuerpo, plantillas HTML, llamada a Brevo
+- [x] T14 Prueba con `wrangler dev` + `curl`
 
 ## Fase 3 — Frontend (B) [P]
 - [ ] T15 Proyecto Vite + React + router, cliente de API, sesión en `localStorage`
