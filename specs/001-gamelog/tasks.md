@@ -24,13 +24,13 @@ Responsable: **A** = backend, BD y worker · **B** = frontend y agente.
 - [x] T14 Prueba con `wrangler dev` + `curl`
 
 ## Fase 3 — Frontend (B) [P]
-- [ ] T15 Proyecto Vite + React + router, cliente de API, sesión en `localStorage`
-- [ ] T16 Tema visual (RNF-02): paleta, barra superior con pestañas, tipografía
-- [ ] T17 Entrar / registrarse (HU-01, HU-02)
-- [ ] T18 Biblioteca: lista lateral por estado + grilla de portadas + filtros (HU-04)
-- [ ] T19 Formulario de juego: crear, editar, borrar (HU-03, HU-05)
-- [ ] T20 Estadísticas con barras y logros (HU-07)
-- [ ] T21 Asistente: panel de chat (HU-08)
+- [x] T15 Proyecto Vite + React + router, cliente de API, sesión en `localStorage`
+- [x] T16 Tema visual (RNF-02): paleta, barra superior con pestañas, tipografía
+- [x] T17 Entrar / registrarse (HU-01, HU-02)
+- [x] T18 Biblioteca: lista lateral por estado + grilla de portadas + filtros (HU-04)
+- [x] T19 Formulario de juego: crear, editar, borrar (HU-03, HU-05)
+- [x] T20 Estadísticas con barras y logros (HU-07)
+- [x] T21 Asistente: panel de chat (HU-08)
 
 ## Fase 4 — Agente IA (B) [P]
 - [x] T22 Proyecto Python (venv, `requirements.txt`, `.env.example`, Dockerfile)
