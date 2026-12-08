@@ -1,0 +1,22 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: gamelog-backend
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/gamelog}
+    username: ${SPRING_DATASOURCE_USERNAME:gamelog}
+    password: ${SPRING_DATASOURCE_PASSWORD:gamelog}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+gamelog:
+  # URL completa del endpoint del Worker, ej. https://gamelog-notify.<cuenta>.workers.dev/notify
+  # Vacía = no se envían correos (solo se registra en el log).
+  notify-url: ${NOTIFY_URL:}
+  notify-secret: ${NOTIFY_SECRET:}
+  # Orígenes permitidos separados por coma, ej. https://gamelog.vercel.app,http://localhost:5173
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173}

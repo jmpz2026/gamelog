@@ -7,16 +7,16 @@ Responsable: **A** = backend, BD y worker · **B** = frontend y agente.
 - [x] T01 Constitución, spec, plan y tareas (A+B)
 
 ## Fase 1 — Backend (A)
-- [ ] T02 Proyecto Spring Boot 3 (Java 21, Maven), `application.yml` con variables de entorno, Dockerfile
-- [ ] T03 Entidades `Jugador` y `Juego`, enum `Estado`, repositorios JPA
-- [ ] T04 DTOs con Bean Validation y `GlobalExceptionHandler` (400/404/409)
-- [ ] T05 Jugadores: registrar y buscar por email (HU-01, HU-02)
-- [ ] T06 Juegos: CRUD, filtros, fechas automáticas, unicidad título+plataforma (HU-03, HU-04, HU-05)
-- [ ] T07 Estadísticas y logros (HU-07)
-- [ ] T08 Búsqueda por título (HU-08)
-- [ ] T09 `NotificacionClient` asíncrono: bienvenida y juego terminado (HU-01 CA3, HU-06)
-- [ ] T10 CORS configurable
-- [ ] T11 Tests de servicio (estados y fechas, duplicados, estadísticas)
+- [x] T02 Proyecto Spring Boot 3 (Java 21, Maven), `application.yml` con variables de entorno, Dockerfile
+- [x] T03 Entidades `Jugador` y `Juego`, enum `Estado`, repositorios JPA
+- [x] T04 DTOs con Bean Validation y `GlobalExceptionHandler` (400/404/409)
+- [x] T05 Jugadores: registrar y buscar por email (HU-01, HU-02)
+- [x] T06 Juegos: CRUD, filtros, fechas automáticas, unicidad título+plataforma (HU-03, HU-04, HU-05)
+- [x] T07 Estadísticas y logros (HU-07)
+- [x] T08 Búsqueda por título (HU-08)
+- [x] T09 `NotificacionClient` asíncrono: bienvenida y juego terminado (HU-01 CA3, HU-06)
+- [x] T10 CORS configurable
+- [x] T11 Tests de servicio (estados y fechas, duplicados, estadísticas)
 
 ## Fase 2 — Worker de notificaciones (A) [P]
 - [ ] T12 Proyecto Wrangler `gamelog-notify` (TypeScript)
