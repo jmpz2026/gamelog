@@ -1,0 +1,50 @@
+# Tareas 001 — GameLog
+
+Derivadas de `plan.md`. Cada commit cita su tarea. `[P]` = puede hacerse en paralelo con otras `[P]`.
+Responsable: **A** = backend, BD y worker · **B** = frontend y agente.
+
+## Fase 0 — Especificación
+- [x] T01 Constitución, spec, plan y tareas (A+B)
+
+## Fase 1 — Backend (A)
+- [ ] T02 Proyecto Spring Boot 3 (Java 21, Maven), `application.yml` con variables de entorno, Dockerfile
+- [ ] T03 Entidades `Jugador` y `Juego`, enum `Estado`, repositorios JPA
+- [ ] T04 DTOs con Bean Validation y `GlobalExceptionHandler` (400/404/409)
+- [ ] T05 Jugadores: registrar y buscar por email (HU-01, HU-02)
+- [ ] T06 Juegos: CRUD, filtros, fechas automáticas, unicidad título+plataforma (HU-03, HU-04, HU-05)
+- [ ] T07 Estadísticas y logros (HU-07)
+- [ ] T08 Búsqueda por título (HU-08)
+- [ ] T09 `NotificacionClient` asíncrono: bienvenida y juego terminado (HU-01 CA3, HU-06)
+- [ ] T10 CORS configurable
+- [ ] T11 Tests de servicio (estados y fechas, duplicados, estadísticas)
+
+## Fase 2 — Worker de notificaciones (A) [P]
+- [ ] T12 Proyecto Wrangler `gamelog-notify` (TypeScript)
+- [ ] T13 `POST /notify`: validar secreto y cuerpo, plantillas HTML, llamada a Brevo
+- [ ] T14 Prueba con `wrangler dev` + `curl`
+
+## Fase 3 — Frontend (B) [P]
+- [ ] T15 Proyecto Vite + React + router, cliente de API, sesión en `localStorage`
+- [ ] T16 Tema visual (RNF-02): paleta, barra superior con pestañas, tipografía
+- [ ] T17 Entrar / registrarse (HU-01, HU-02)
+- [ ] T18 Biblioteca: lista lateral por estado + grilla de portadas + filtros (HU-04)
+- [ ] T19 Formulario de juego: crear, editar, borrar (HU-03, HU-05)
+- [ ] T20 Estadísticas con barras y logros (HU-07)
+- [ ] T21 Asistente: panel de chat (HU-08)
+
+## Fase 4 — Agente IA (B) [P]
+- [ ] T22 Proyecto Python (venv, `requirements.txt`, `.env.example`, Dockerfile)
+- [ ] T23 Herramientas `ver_backlog`, `estadisticas_jugador`, `buscar_juego`
+- [ ] T24 Agente + `POST /chat` + `GET /health` con FastAPI y CORS
+- [ ] T25 Prueba de las 3 preguntas de HU-08 CA1
+
+## Fase 5 — Despliegue por CLI (A+B)
+- [ ] T26 Railway: proyecto, PostgreSQL, servicio backend, variables, dominio
+- [ ] T27 Cloudflare: secretos y `wrangler deploy`
+- [ ] T28 Railway: servicio agente, variables, dominio
+- [ ] T29 Vercel: variables y `vercel --prod`; agregar el dominio a `CORS_ORIGINS`
+- [ ] T30 Prueba punta a punta en producción (HU-01 a HU-08)
+
+## Fase 6 — Entrega
+- [ ] T31 README: arquitectura, URLs, cómo correr en local, comandos de despliegue
+- [ ] T32 Presentación y ensayo de la demo
