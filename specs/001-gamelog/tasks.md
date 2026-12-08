@@ -33,9 +33,9 @@ Responsable: **A** = backend, BD y worker · **B** = frontend y agente.
 - [ ] T21 Asistente: panel de chat (HU-08)
 
 ## Fase 4 — Agente IA (B) [P]
-- [ ] T22 Proyecto Python (venv, `requirements.txt`, `.env.example`, Dockerfile)
-- [ ] T23 Herramientas `ver_backlog`, `estadisticas_jugador`, `buscar_juego`
-- [ ] T24 Agente + `POST /chat` + `GET /health` con FastAPI y CORS
+- [x] T22 Proyecto Python (venv, `requirements.txt`, `.env.example`, Dockerfile)
+- [x] T23 Herramientas `ver_backlog`, `estadisticas_jugador`, `buscar_juego`
+- [x] T24 Agente + `POST /chat` + `GET /health` con FastAPI y CORS
 - [ ] T25 Prueba de las 3 preguntas de HU-08 CA1
 
 ## Fase 5 — Despliegue por CLI (A+B)

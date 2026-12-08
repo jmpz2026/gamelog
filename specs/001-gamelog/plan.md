@@ -88,9 +88,11 @@ El backend lo llama con `@Async`; un error solo se registra en el log (constituc
 - `POST /chat { email, mensaje }` → `{ respuesta }` · `GET /health`.
 - Un `Agent` ("Asistente gamer"), un `Task` por mensaje, `Crew` secuencial, `max_iter` bajo.
 - Herramientas (`@tool`, solo GET al backend; constitución §8):
-  1. `ver_backlog(email, estado)` → `GET /jugadores?email=` + `GET /jugadores/{id}/juegos?estado=`
-  2. `estadisticas_jugador(email)` → `GET /jugadores/{id}/estadisticas`
-  3. `buscar_juego(email, titulo)` → `GET /jugadores/{id}/juegos/buscar?titulo=`
+  1. `ver_backlog(estado)` → `GET /jugadores/{id}/juegos?estado=`
+  2. `estadisticas_jugador()` → `GET /jugadores/{id}/estadisticas`
+  3. `buscar_juego(titulo)` → `GET /jugadores/{id}/juegos/buscar?titulo=`
+- El `/chat` resuelve el jugador con `GET /jugadores?email=` y crea las herramientas ligadas a ese `id`.
+  El modelo nunca elige el email: solo puede leer la biblioteca de quien chatea (enmienda 2026-12-08).
 
 ## Frontend
 Rutas: `/entrar`, `/biblioteca`, `/juego/nuevo`, `/juego/:id`, `/estadisticas`, `/asistente`.

@@ -1,0 +1,6 @@
+# Agente IA de GameLog (CrewAI + FastAPI + Gemini free tier)
+crewai[google-genai]==1.15.51
+fastapi==0.165.2
+uvicorn[standard]==0.56.0
+requests==2.34.2
+python-dotenv==1.2.4
