@@ -80,7 +80,7 @@ export default function Catalogo() {
       {visibles.length === 0 ? (
         <p className="vacio-filtro">Ningún juego del catálogo coincide con la búsqueda.</p>
       ) : (
-        <ul className="grilla">
+        <ul className="grilla grilla-catalogo">
           {visibles.map((c) => {
             const miId = mios[c.id];
             return (
@@ -101,7 +101,7 @@ export default function Catalogo() {
                         onClick={() => agregar(c)}
                         disabled={agregando === c.id}
                       >
-                        {agregando === c.id ? "Agregando…" : "Agregar a mi biblioteca"}
+                        {agregando === c.id ? "Agregando…" : "+ Agregar"}
                       </button>
                     )}
                   </div>

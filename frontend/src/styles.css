@@ -150,13 +150,14 @@ textarea { resize: vertical; }
 .tarjeta-estado { color: var(--blanco); }
 
 /* Catálogo (spec 002) */
-.tarjeta-catalogo { display: flex; flex-direction: column; height: 100%; }
+.grilla-catalogo > li { display: flex; }
+.tarjeta-catalogo { display: flex; flex-direction: column; flex: 1; }
 .tarjeta-catalogo.en-biblioteca .portada { filter: saturate(0.6) brightness(0.75); }
 .catalogo-info { display: flex; flex-direction: column; gap: 2px; flex: 1; padding: 10px; background: #10151c; }
 .catalogo-titulo { margin: 0; font-size: 15px; line-height: 1.25; color: var(--blanco); }
 .catalogo-meta { margin: 0; font-size: 13px; color: var(--acento); }
 .catalogo-plataformas { margin: 0 0 8px; font-size: 12px; color: var(--texto-tenue); }
-.catalogo-boton { margin-top: auto; width: 100%; padding: 8px 10px; font-size: 13px; text-align: center; }
+.catalogo-boton { margin-top: auto; display: block; width: 100%; padding: 8px 10px; font-size: 13px; font-weight: 600; line-height: 1.25; text-align: center; white-space: nowrap; }
 .nota-fija { margin: -6px 0 18px; font-size: 13px; color: var(--texto-tenue); }
 .tarjeta-horas { color: var(--texto-tenue); }
 
