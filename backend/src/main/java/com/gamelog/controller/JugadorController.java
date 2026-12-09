@@ -1,7 +1,7 @@
 package com.gamelog.controller;
 
 import com.gamelog.dto.Estadisticas;
-import com.gamelog.dto.JuegoRequest;
+import com.gamelog.dto.AgregarJuegoRequest;
 import com.gamelog.dto.JuegoResponse;
 import com.gamelog.dto.JugadorRequest;
 import com.gamelog.dto.JugadorResponse;
@@ -61,7 +61,7 @@ public class JugadorController {
 
     @PostMapping("/{id}/juegos")
     @ResponseStatus(HttpStatus.CREATED)
-    public JuegoResponse crearJuego(@PathVariable Long id, @Valid @RequestBody JuegoRequest req) {
+    public JuegoResponse crearJuego(@PathVariable Long id, @Valid @RequestBody AgregarJuegoRequest req) {
         return JuegoResponse.de(juegos.crear(id, req));
     }
 

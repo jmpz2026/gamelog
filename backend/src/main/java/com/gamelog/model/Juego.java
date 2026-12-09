@@ -17,9 +17,13 @@ import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDate;
 
+/**
+ * Juego en la biblioteca de un jugador (spec 002). Los datos del juego vienen del catálogo;
+ * aquí solo se guarda la experiencia del jugador.
+ */
 @Entity
-@Table(name = "juego",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"jugador_id", "titulo", "plataforma"}))
+@Table(name = "biblioteca",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"jugador_id", "catalogo_id"}))
 public class Juego {
 
     @Id
@@ -31,14 +35,9 @@ public class Juego {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Jugador jugador;
 
-    @Column(nullable = false, length = 120)
-    private String titulo;
-
-    @Column(nullable = false, length = 40)
-    private String plataforma;
-
-    @Column(nullable = false, length = 40)
-    private String genero;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "catalogo_id", nullable = false)
+    private JuegoCatalogo catalogo;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 12)
@@ -52,6 +51,7 @@ public class Juego {
     @Column(length = 1000)
     private String resena;
 
+    /** Portada propia del jugador; null = se usa la del catálogo. */
     @Column(name = "portada_url", length = 500)
     private String portadaUrl;
 
@@ -64,18 +64,23 @@ public class Juego {
     protected Juego() {
     }
 
-    public Juego(Jugador jugador) {
+    public Juego(Jugador jugador, JuegoCatalogo catalogo) {
         this.jugador = jugador;
+        this.catalogo = catalogo;
     }
 
     public Long getId() { return id; }
     public Jugador getJugador() { return jugador; }
-    public String getTitulo() { return titulo; }
-    public void setTitulo(String titulo) { this.titulo = titulo; }
-    public String getPlataforma() { return plataforma; }
-    public void setPlataforma(String plataforma) { this.plataforma = plataforma; }
-    public String getGenero() { return genero; }
-    public void setGenero(String genero) { this.genero = genero; }
+    public JuegoCatalogo getCatalogo() { return catalogo; }
+
+    // Datos fijos: se leen del catálogo y no tienen setter.
+    public String getTitulo() { return catalogo.getTitulo(); }
+    public String getPlataforma() { return catalogo.getPlataforma(); }
+    public String getGenero() { return catalogo.getGenero(); }
+
+    /** Portada que se muestra: la propia o, si no hay, la oficial del catálogo. */
+    public String getPortadaVisible() { return portadaUrl != null ? portadaUrl : catalogo.getPortadaUrl(); }
+
     public Estado getEstado() { return estado; }
     public void setEstado(Estado estado) { this.estado = estado; }
     public int getHorasJugadas() { return horasJugadas; }

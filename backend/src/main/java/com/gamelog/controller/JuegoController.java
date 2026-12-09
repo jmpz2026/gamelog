@@ -1,6 +1,6 @@
 package com.gamelog.controller;
 
-import com.gamelog.dto.JuegoRequest;
+import com.gamelog.dto.JuegoUpdateRequest;
 import com.gamelog.dto.JuegoResponse;
 import com.gamelog.service.JuegoService;
 import jakarta.validation.Valid;
@@ -30,7 +30,7 @@ public class JuegoController {
     }
 
     @PutMapping("/{id}")
-    public JuegoResponse actualizar(@PathVariable Long id, @Valid @RequestBody JuegoRequest req) {
+    public JuegoResponse actualizar(@PathVariable Long id, @Valid @RequestBody JuegoUpdateRequest req) {
         return JuegoResponse.de(juegos.actualizar(id, req));
     }
 
