@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- Banner del README (1280x420). Se renderiza con: python scripts/banner.py -->
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; }
+  .banner {
+    width: 1280px; height: 420px; position: relative; overflow: hidden;
+    background: radial-gradient(ellipse at 20% 30%, #2a475e 0%, #1b2838 55%, #171a21 100%);
+    font-family: "Barlow", Arial, sans-serif; color: #c7d5e0;
+  }
+  .texto { position: absolute; left: 72px; top: 50%; transform: translateY(-50%); width: 560px; z-index: 2; }
+  .marca { display: flex; align-items: center; gap: 18px; }
+  .icono {
+    width: 58px; height: 58px; border-radius: 10px;
+    background: linear-gradient(135deg, #66c0f4, #2a6fa8);
+    box-shadow: inset 0 0 0 3px rgba(255,255,255,.15), 0 8px 30px rgba(102,192,244,.35);
+  }
+  h1 { margin: 0; font: 700 84px/1 "Barlow Semi Condensed", sans-serif; color: #fff; letter-spacing: 1px; }
+  p { margin: 22px 0 0; font-size: 26px; line-height: 1.35; }
+  .chips { margin-top: 26px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .chip { font: 600 15px "Barlow Semi Condensed", sans-serif; letter-spacing: 1px; text-transform: uppercase;
+          padding: 6px 12px; border-radius: 3px; background: rgba(102,192,244,.14); color: #66c0f4; }
+  .chip.verde { background: rgba(164,208,7,.14); color: #a4d007; }
+  .portadas {
+    position: absolute; right: -40px; top: -60px; display: grid; grid-template-columns: repeat(4, 150px); gap: 16px;
+    transform: rotate(-8deg); z-index: 1;
+  }
+  .portadas img { width: 150px; height: 225px; object-fit: cover; border-radius: 4px; box-shadow: 0 12px 30px rgba(0,0,0,.55); }
+  .portadas img:nth-child(odd) { margin-top: 40px; }
+  .velo { position: absolute; inset: 0; z-index: 1;
+          background: linear-gradient(90deg, #1b2838 0%, rgba(27,40,56,.92) 42%, rgba(27,40,56,.15) 70%, rgba(23,26,33,.35) 100%); }
+</style>
+</head>
+<body>
+<div class="banner">
+  <div class="portadas">
+    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/367520/library_600x900_2x.jpg" alt="" />
+    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1145360/library_600x900_2x.jpg" alt="" />
+    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/504230/library_600x900_2x.jpg" alt="" />
+    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/library_600x900_2x.jpg" alt="" />
+    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/413150/library_600x900_2x.jpg" alt="" />
+    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/620/library_600x900_2x.jpg" alt="" />
+    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/632470/library_600x900_2x.jpg" alt="" />
+    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1794680/library_600x900_2x.jpg" alt="" />
+    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/292030/library_600x900_2x.jpg" alt="" />
+    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/588650/library_600x900_2x.jpg" alt="" />
+    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/library_600x900_2x.jpg" alt="" />
+    <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/105600/library_600x900_2x.jpg" alt="" />
+  </div>
+  <div class="velo"></div>
+  <div class="texto">
+    <div class="marca"><span class="icono"></span><h1>GameLog</h1></div>
+    <p>Tu backlog gamer personal: qué juegas, qué terminaste y qué sigue.</p>
+    <div class="chips">
+      <span class="chip">Spring Boot</span><span class="chip">React</span>
+      <span class="chip">PostgreSQL</span><span class="chip verde">CrewAI + Gemini</span>
+      <span class="chip">Cloudflare Worker</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

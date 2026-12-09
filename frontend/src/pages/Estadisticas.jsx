@@ -78,7 +78,7 @@ export default function Estadisticas() {
 
       {e.topPuntuados.length > 0 && (
         <section className="panel" aria-labelledby="t-top">
-          <h2 id="t-top">Tus mejor puntuados</h2>
+          <h2 id="t-top">Tus juegos mejor puntuados</h2>
           <ol className="top">
             {e.topPuntuados.map((j) => (
               <li key={j.id}>

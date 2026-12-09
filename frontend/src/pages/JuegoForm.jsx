@@ -180,7 +180,7 @@ export default function JuegoForm() {
                   <button type="button" className="boton-texto" onClick={() => setConfirmarBorrado(false)}>Cancelar</button>
                 </span>
               ) : (
-                <button type="button" className="boton-secundario" onClick={() => setConfirmarBorrado(true)}>
+                <button type="button" className="boton-borrar" onClick={() => setConfirmarBorrado(true)}>
                   Borrar juego
                 </button>
               ))}
