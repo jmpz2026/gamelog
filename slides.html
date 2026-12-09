@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameLog — Presentación</title>
+<style>
+  :root {
+    --fondo-a: #171a21;
+    --fondo-b: #1b2838;
+    --panel: #2a475e;
+    --texto: #c7d5e0;
+    --tenue: #8f98a0;
+    --acento: #66c0f4;
+    --verde-a: #5c7e10;
+    --verde-b: #a4d007;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: linear-gradient(160deg, var(--fondo-a), var(--fondo-b) 70%);
+    color: var(--texto);
+    font-family: "Segoe UI", "Motiva Sans", Arial, sans-serif;
+    overflow: hidden;
+  }
+  .barra {
+    position: fixed; top: 0; left: 0; right: 0; height: 52px;
+    display: flex; align-items: center; gap: 28px; padding: 0 40px;
+    background: var(--fondo-a); border-bottom: 1px solid #000;
+    font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--tenue);
+  }
+  .barra .marca { color: #fff; font-weight: 700; letter-spacing: 3px; }
+  .barra .activa { color: var(--acento); border-bottom: 2px solid var(--acento); padding-bottom: 4px; }
+  .slide {
+    position: absolute; inset: 52px 0 40px 0;
+    display: none; flex-direction: column; justify-content: center;
+    padding: 40px 9vw;
+  }
+  .slide.activa { display: flex; animation: entra .35s ease-out; }
+  @keyframes entra { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  h1 { font-size: 72px; color: #fff; font-weight: 300; letter-spacing: 1px; }
+  h2 { font-size: 40px; color: #fff; font-weight: 300; margin-bottom: 28px; }
+  h2 small { display: block; font-size: 15px; color: var(--acento); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 8px; }
+  p, li { font-size: 24px; line-height: 1.5; }
+  ul { list-style: none; }
+  li { padding-left: 26px; position: relative; margin-bottom: 10px; }
+  li::before { content: "▸"; position: absolute; left: 0; color: var(--acento); }
+  .tenue { color: var(--tenue); }
+  code { font-family: Consolas, monospace; color: var(--acento); font-size: .9em; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .tarjeta {
+    background: rgba(42, 71, 94, .55); border: 1px solid rgba(102, 192, 244, .15);
+    padding: 22px; border-radius: 3px;
+  }
+  .tarjeta h3 { color: #fff; font-size: 22px; font-weight: 500; margin-bottom: 8px; }
+  .tarjeta p { font-size: 18px; color: var(--texto); }
+  .tarjeta .donde { font-size: 14px; color: var(--acento); letter-spacing: 2px; text-transform: uppercase; margin-top: 10px; }
+  .boton {
+    display: inline-block; margin-top: 30px; padding: 12px 28px;
+    background: linear-gradient(90deg, var(--verde-a), var(--verde-b));
+    color: #fff; font-size: 20px; border-radius: 2px; text-decoration: none;
+  }
+  pre {
+    background: #0e141b; border-left: 3px solid var(--acento);
+    padding: 18px 22px; font-family: Consolas, monospace; font-size: 18px;
+    line-height: 1.6; color: var(--texto); overflow-x: auto;
+  }
+  pre .c { color: var(--tenue); }
+  .flujo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 20px; }
+  .flujo span.caja { background: var(--panel); padding: 14px 18px; border-radius: 3px; color: #fff; }
+  .flujo span.flecha { color: var(--acento); font-size: 26px; }
+  .pie {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 40px;
+    display: flex; justify-content: space-between; align-items: center; padding: 0 40px;
+    font-size: 13px; color: var(--tenue); background: rgba(0,0,0,.25);
+  }
+  .progreso { position: fixed; bottom: 40px; left: 0; height: 3px; background: var(--acento); transition: width .3s; }
+</style>
+</head>
+<body>
+
+<nav class="barra">
+  <span class="marca">GAMELOG</span>
+  <span data-sec="intro">Inicio</span>
+  <span data-sec="sdd">SDD</span>
+  <span data-sec="arq">Arquitectura</span>
+  <span data-sec="demo">Demo</span>
+  <span data-sec="cli">Despliegue</span>
+</nav>
+
+<!-- 1 -->
+<section class="slide" data-sec="intro">
+  <h1>GameLog</h1>
+  <p class="tenue" style="font-size:28px;margin-top:12px">Tu backlog gamer personal, con un asistente de IA que lo conoce.</p>
+  <p style="margin-top:40px">Proyecto final del trimestre · 2026-12-09</p>
+  <a class="boton" href="https://gamelog-blue.vercel.app" target="_blank">gamelog-blue.vercel.app</a>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-sec="intro">
+  <h2><small>El problema</small>¿Qué juego empiezo hoy?</h2>
+  <ul>
+    <li>Juegos comprados y sin jugar, repartidos en varias plataformas.</li>
+    <li>No sabemos cuántas horas llevamos ni qué opinamos de cada uno.</li>
+    <li>GameLog guarda cada juego con estado, horas, puntuación y reseña.</li>
+    <li>Muestra estadísticas y envía un correo al registrarte y al terminar un juego.</li>
+    <li>Un agente de IA responde preguntas con tus datos reales.</li>
+  </ul>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-sec="intro">
+  <h2><small>Requisitos</small>Los cinco requisitos de la entrega</h2>
+  <div class="rejilla">
+    <div class="tarjeta"><h3>1 · Full stack</h3><p>Spring Boot + PostgreSQL + React.</p></div>
+    <div class="tarjeta"><h3>2 · Despliegue CLI</h3><p>Render, Vercel y Cloudflare, todo por terminal.</p></div>
+    <div class="tarjeta"><h3>3 · Worker</h3><p>Cloudflare Worker que envía correos con Brevo.</p></div>
+    <div class="tarjeta"><h3>4 · Agente IA</h3><p>CrewAI + Gemini con 3 herramientas que leen el backend.</p></div>
+    <div class="tarjeta"><h3>5 · SDD</h3><p>Primero las specs, después el código.</p></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-sec="sdd">
+  <h2><small>Spec-Driven Development</small>Primero el qué, después el cómo</h2>
+  <div class="rejilla">
+    <div class="tarjeta"><h3>constitution.md</h3><p>Principios: API REST, validación, sin secretos en git, IA gratis, despliegue por CLI.</p></div>
+    <div class="tarjeta"><h3>spec.md</h3><p>Historias de usuario y criterios de aceptación. Sin tecnología.</p></div>
+    <div class="tarjeta"><h3>plan.md</h3><p>Arquitectura, modelo de datos y contratos de la API.</p></div>
+    <div class="tarjeta"><h3>tasks.md</h3><p>Tareas numeradas. Cada commit cita su tarea: <code>T07: estadisticas</code>.</p></div>
+  </div>
+  <p class="tenue" style="margin-top:24px">El primer commit del repo contiene solo las specs.</p>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-sec="arq">
+  <h2><small>Arquitectura</small>Cuatro piezas, tres nubes</h2>
+  <div class="flujo">
+    <span class="caja">React (Vercel)</span><span class="flecha">→</span>
+    <span class="caja">Spring Boot (Render)</span><span class="flecha">→</span>
+    <span class="caja">PostgreSQL (Render)</span>
+  </div>
+  <div class="flujo" style="margin-top:22px">
+    <span class="caja">Spring Boot</span><span class="flecha">→</span>
+    <span class="caja">Worker (Cloudflare)</span><span class="flecha">→</span>
+    <span class="caja">Brevo · correo</span>
+  </div>
+  <div class="flujo" style="margin-top:22px">
+    <span class="caja">React · Asistente</span><span class="flecha">→</span>
+    <span class="caja">Agente CrewAI (Render)</span><span class="flecha">→</span>
+    <span class="caja">API REST</span>
+  </div>
+  <p class="tenue" style="margin-top:30px">Si el Worker falla, el guardado no falla: la notificación es asíncrona (<code>@Async</code>).</p>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-sec="arq">
+  <h2><small>Backend</small>API REST con Spring Boot 3 y Java 21</h2>
+  <pre>POST   /api/jugadores                      <span class="c"># registro, correo de bienvenida</span>
+GET    /api/jugadores?email=               <span class="c"># entrar</span>
+GET    /api/jugadores/{id}/juegos          <span class="c"># backlog, filtros estado y género</span>
+POST   /api/jugadores/{id}/juegos          <span class="c"># agregar juego</span>
+PUT    /api/juegos/{id}                    <span class="c"># editar; TERMINADO envía correo</span>
+DELETE /api/juegos/{id}                    <span class="c"># borrar</span>
+GET    /api/jugadores/{id}/estadisticas    <span class="c"># horas por género, top</span>
+GET    /api/jugadores/{id}/juegos/buscar   <span class="c"># la usa el agente</span></pre>
+  <p class="tenue" style="margin-top:18px">Capas controller · service · repository · DTO con Bean Validation · manejo global de errores · CORS.</p>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-sec="arq">
+  <h2><small>Agente IA</small>Asistente gamer con CrewAI</h2>
+  <div class="rejilla">
+    <div class="tarjeta"><h3>ver_backlog</h3><p>Lista tus juegos filtrados por estado.</p><p class="donde">GET /juegos</p></div>
+    <div class="tarjeta"><h3>estadisticas_jugador</h3><p>Horas, terminados y géneros favoritos.</p><p class="donde">GET /estadisticas</p></div>
+    <div class="tarjeta"><h3>buscar_juego</h3><p>Detalle y reseña de un juego.</p><p class="donde">GET /juegos/buscar</p></div>
+  </div>
+  <p style="margin-top:26px">LLM gratis: Google Gemini <code>gemini-2.5-flash</code>. Servido con FastAPI en <code>POST /chat</code>.</p>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-sec="demo">
+  <h2><small>Demo en vivo</small>Recorrido de punta a punta</h2>
+  <ul>
+    <li>Registrarse con un correo real y mostrar el correo de bienvenida.</li>
+    <li>Agregar varios juegos a la biblioteca y filtrar por estado.</li>
+    <li>Marcar un juego como TERMINADO y mostrar el correo de felicitación.</li>
+    <li>Abrir Estadísticas: horas por género y logros.</li>
+    <li>Preguntar al asistente: «¿Qué juego de mi backlog empiezo?»</li>
+  </ul>
+  <a class="boton" href="https://gamelog-blue.vercel.app" target="_blank">Abrir GameLog</a>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-sec="cli">
+  <h2><small>Despliegue</small>Todo por línea de comandos</h2>
+  <pre><span class="c"># Worker de correos</span>
+npx wrangler secret put BREVO_API_KEY
+npx wrangler deploy
+
+<span class="c"># Base de datos, backend y agente</span>
+render postgres create --name gamelog-db ...
+render services create --name gamelog-backend --runtime docker ...
+render deploys create &lt;SERVICE_ID&gt; --commit &lt;sha&gt; --confirm
+
+<span class="c"># Frontend</span>
+vercel env add VITE_API_URL production
+vercel --prod</pre>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-sec="cli">
+  <h2><small>Cierre</small>Lo que aprendimos</h2>
+  <ul>
+    <li>Escribir la spec primero evitó rehacer código.</li>
+    <li>Las capas gratuitas tienen costo: Render duerme tras 15 min sin uso.</li>
+    <li>Un agente útil solo necesita pocas herramientas bien descritas.</li>
+    <li>Separar las notificaciones en un Worker mantiene el backend simple.</li>
+  </ul>
+  <p class="tenue" style="margin-top:30px;font-size:28px">¿Preguntas?</p>
+</section>
+
+<div class="progreso" id="progreso"></div>
+<footer class="pie"><span>← → para avanzar · F para pantalla completa</span><span id="contador"></span></footer>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const pestanas = [...document.querySelectorAll('.barra [data-sec]')];
+  let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+
+  function mostrar(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('activa', k === i));
+    const sec = slides[i].dataset.sec;
+    pestanas.forEach(p => p.classList.toggle('activa', p.dataset.sec === sec));
+    document.getElementById('contador').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progreso').style.width = ((i + 1) / slides.length * 100) + '%';
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) mostrar(i + 1);
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) mostrar(i - 1);
+    else if (e.key === 'Home') mostrar(0);
+    else if (e.key === 'End') mostrar(slides.length - 1);
+    else if (e.key.toLowerCase() === 'f') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+  document.addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    mostrar(e.clientX > innerWidth / 2 ? i + 1 : i - 1);
+  });
+  pestanas.forEach(p => p.addEventListener('click', e => {
+    e.stopPropagation();
+    mostrar(slides.findIndex(s => s.dataset.sec === p.dataset.sec));
+  }));
+
+  mostrar(i);
+</script>
+</body>
+</html>

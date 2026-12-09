@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameLog — Cómo funciona por dentro</title>
+<style>
+  :root {
+    --fondo1: #171a21; --fondo2: #1b2838; --panel: #2a475e; --panel2: #213447;
+    --texto: #c7d5e0; --tenue: #8f98a0; --acento: #66c0f4;
+    --verde1: #5c7e10; --verde2: #a4d007;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: var(--texto);
+    background: linear-gradient(180deg, var(--fondo1) 0%, var(--fondo2) 60%) fixed;
+    line-height: 1.5;
+  }
+  header {
+    background: var(--fondo1); border-bottom: 1px solid #000;
+    padding: 18px 32px; display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
+  }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: 1px; color: #fff; }
+  header h1 span { color: var(--acento); }
+  header p { margin: 0; color: var(--tenue); }
+  nav.pestanas { background: #171a21cc; padding: 0 32px; display: flex; gap: 28px; flex-wrap: wrap; }
+  nav.pestanas a {
+    color: var(--texto); text-decoration: none; text-transform: uppercase; font-size: 14px;
+    letter-spacing: 1px; padding: 12px 0; border-bottom: 3px solid transparent;
+  }
+  nav.pestanas a:hover { color: #fff; border-color: var(--acento); }
+  main { max-width: 1240px; margin: 0 auto; padding: 24px 24px 60px; }
+  section { margin-bottom: 44px; }
+  h2 {
+    font-size: 15px; text-transform: uppercase; letter-spacing: 2px; color: #fff;
+    border-bottom: 1px solid var(--panel); padding-bottom: 6px;
+  }
+  .caja { background: rgba(42, 71, 94, .35); border: 1px solid rgba(102, 192, 244, .15); border-radius: 4px; padding: 16px 20px; }
+
+  /* ----- Diagrama ----- */
+  .escenario { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; }
+  @media (max-width: 960px) { .escenario { grid-template-columns: 1fr; } }
+  svg { width: 100%; height: auto; display: block; background: rgba(0,0,0,.2); border-radius: 4px; }
+  .arista { stroke: #3d5a73; stroke-width: 2; stroke-dasharray: 6 5; transition: stroke .3s; }
+  .arista.activa { stroke: var(--acento); stroke-width: 3; stroke-dasharray: none; }
+  .nodo { cursor: pointer; }
+  .nodo rect.cuerpo { fill: var(--panel2); stroke: #0e1620; stroke-width: 1.5; transition: fill .2s, stroke .2s; }
+  .nodo:hover rect.cuerpo { fill: #2f5878; }
+  .nodo.activo rect.cuerpo { fill: #2f5878; stroke: var(--acento); stroke-width: 2.5; }
+  .nodo.elegido rect.cuerpo { stroke: var(--verde2); stroke-width: 2.5; }
+  .nodo text.titulo { fill: #fff; font-size: 16px; font-weight: 600; }
+  .nodo text.sub { fill: var(--tenue); font-size: 12px; }
+  .paquete circle { fill: var(--verde2); filter: drop-shadow(0 0 6px var(--verde2)); }
+  .paquete text { fill: #fff; font-size: 13px; font-weight: 600; paint-order: stroke; stroke: #0b1118; stroke-width: 4px; }
+
+  .controles { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  button {
+    font: inherit; font-size: 14px; cursor: pointer; border: 0; border-radius: 2px;
+    padding: 8px 14px; color: var(--texto); background: var(--panel);
+  }
+  button:hover { background: #3a6a8c; color: #fff; }
+  button.flujo.elegido { background: var(--acento); color: #0b1118; }
+  button.verde { background: linear-gradient(90deg, var(--verde1), var(--verde2)); color: #fff; }
+  button.verde:hover { filter: brightness(1.1); }
+  button:disabled { opacity: .4; cursor: default; }
+
+  .lateral { display: flex; flex-direction: column; gap: 14px; }
+  .lateral h3 { margin: 0 0 6px; color: #fff; font-size: 18px; }
+  .lateral .plataforma { color: var(--acento); font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
+  .lateral ul { padding-left: 18px; margin: 8px 0; }
+  .lateral code, td code, p code { background: rgba(0,0,0,.35); padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+  .pista { color: var(--tenue); font-size: 13px; }
+
+  ol.pasos { margin: 0; padding-left: 22px; font-size: 14px; }
+  ol.pasos li { padding: 3px 4px; border-radius: 3px; cursor: pointer; color: var(--tenue); }
+  ol.pasos li.hecho { color: var(--texto); }
+  ol.pasos li.actual { background: rgba(102, 192, 244, .18); color: #fff; }
+  #explicacion { min-height: 72px; font-size: 15px; }
+  #explicacion b { color: #fff; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,.07); vertical-align: top; }
+  th { color: var(--acento); text-transform: uppercase; font-size: 12px; letter-spacing: 1px; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .rejilla h3 { margin: 0 0 6px; color: #fff; font-size: 16px; }
+  a { color: var(--acento); }
+  footer { text-align: center; color: var(--tenue); font-size: 13px; padding: 20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>GAME<span>LOG</span></h1>
+  <p>Cómo funciona por dentro: qué hace cada pieza y por dónde viaja cada petición.</p>
+</header>
+<nav class="pestanas">
+  <a href="#mapa">Mapa interactivo</a>
+  <a href="#piezas">Piezas</a>
+  <a href="#despliegue">Despliegue</a>
+  <a href="#conceptos">Conceptos clave</a>
+</nav>
+
+<main>
+
+<section id="mapa">
+  <h2>Mapa interactivo</h2>
+  <p class="pista">Elige un flujo y pulsa <b>Reproducir</b> para ver viajar la petición, o avanza paso a paso.
+    Haz clic en cualquier caja para ver qué hace esa pieza.</p>
+
+  <div class="controles" id="botonesFlujo"></div>
+  <div class="controles">
+    <button class="verde" id="btnPlay">▶ Reproducir</button>
+    <button id="btnAtras">◀ Paso anterior</button>
+    <button id="btnSig">Paso siguiente ▶</button>
+    <button id="btnReset">Reiniciar</button>
+  </div>
+
+  <div class="escenario">
+    <div>
+      <svg id="diagrama" viewBox="0 0 1000 620" role="img" aria-label="Diagrama de arquitectura de GameLog"></svg>
+      <div class="caja" id="explicacion" style="margin-top:12px">Elige un flujo para empezar.</div>
+    </div>
+    <div class="lateral">
+      <div class="caja">
+        <div class="plataforma">Pasos del flujo</div>
+        <ol class="pasos" id="listaPasos"><li>—</li></ol>
+      </div>
+      <div class="caja" id="detalle">
+        <div class="plataforma">Pieza</div>
+        <h3>Haz clic en una caja</h3>
+        <p class="pista">Aquí aparece qué hace, dónde vive y por qué existe.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="piezas">
+  <h2>Piezas</h2>
+  <table>
+    <thead><tr><th>Pieza</th><th>Dónde vive</th><th>Tecnología</th><th>De qué se encarga</th></tr></thead>
+    <tbody>
+      <tr><td><b>Frontend</b></td><td>Vercel</td><td>React + Vite</td><td>La interfaz: biblioteca, estadísticas, asistente. Corre en el navegador y llama al backend y al agente con <code>fetch()</code>.</td></tr>
+      <tr><td><b>Backend</b></td><td>Render (Docker)</td><td>Spring Boot 3, Java 21</td><td>API REST. Valida, aplica las reglas y es el único que lee y escribe en la base de datos.</td></tr>
+      <tr><td><b>Base de datos</b></td><td>Render</td><td>PostgreSQL</td><td>Guarda las tablas <code>jugador</code> y <code>juego</code>.</td></tr>
+      <tr><td><b>Worker</b></td><td>Cloudflare</td><td>TypeScript (Wrangler)</td><td>Función serverless: recibe <code>POST /notify</code>, arma el HTML del correo y se lo pasa a Brevo.</td></tr>
+      <tr><td><b>Brevo</b></td><td>Servicio externo</td><td>API de correo</td><td>Entrega el correo en la bandeja del jugador.</td></tr>
+      <tr><td><b>Agente IA</b></td><td>Render (Docker)</td><td>Python, CrewAI, FastAPI</td><td>Recibe preguntas en <code>POST /chat</code>, usa 3 herramientas que leen el backend y responde en español.</td></tr>
+      <tr><td><b>Gemini</b></td><td>Google</td><td><code>gemini-2.5-flash</code></td><td>El modelo de lenguaje: entiende la pregunta, elige la herramienta y redacta la respuesta.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="despliegue">
+  <h2>Despliegue por CLI</h2>
+  <table>
+    <thead><tr><th>Pieza</th><th>Comando</th><th>Qué pasa al ejecutarlo</th></tr></thead>
+    <tbody>
+      <tr><td>Frontend</td><td><code>vercel --prod</code></td><td>Sube la carpeta, Vercel ejecuta <code>vite build</code> y publica los archivos en su CDN.</td></tr>
+      <tr><td>Worker</td><td><code>wrangler secret put …</code><br><code>wrangler deploy</code></td><td>Guarda los secretos en Cloudflare y sube el código a su red global.</td></tr>
+      <tr><td>Backend y agente</td><td>CLI / API de Render desde GitHub</td><td>Render clona el repo, construye el <code>Dockerfile</code> y deja el contenedor encendido con su URL pública.</td></tr>
+    </tbody>
+  </table>
+  <p class="pista">URLs: <a href="https://gamelog-blue.vercel.app">gamelog-blue.vercel.app</a> ·
+    <a href="https://gamelog-backend-z49x.onrender.com/api">backend</a> ·
+    <a href="https://gamelog-agente.onrender.com/health">agente</a> ·
+    <a href="https://gamelog-notify.dbrlauncher.workers.dev">worker</a></p>
+</section>
+
+<section id="conceptos">
+  <h2>Conceptos clave</h2>
+  <div class="rejilla">
+    <div class="caja"><h3>Separación de responsabilidades</h3>Cada pieza hace una sola cosa. Si el correo falla, el juego se guarda igual: el backend avisa al Worker con <code>@Async</code> y no espera.</div>
+    <div class="caja"><h3>Serverless vs contenedor</h3>El Worker solo existe mientras atiende una petición. El backend y el agente son procesos que quedan encendidos; Render los duerme si nadie los usa (arranque en frío de ~100 s).</div>
+    <div class="caja"><h3>El agente no toca la BD</h3>Gemini no conoce tus datos. Los consigue con herramientas que hacen GET al backend, igual que el frontend. Una sola puerta de entrada a los datos.</div>
+    <div class="caja"><h3>Secretos fuera de git</h3>Las keys de Gemini y Brevo y el <code>NOTIFY_SECRET</code> viven en variables de entorno de cada plataforma, nunca en el repositorio.</div>
+    <div class="caja"><h3>CORS</h3>El navegador solo deja llamar al backend desde los dominios que el backend autoriza: el de Vercel.</div>
+    <div class="caja"><h3>SDD</h3>Primero <code>specs/</code> (constitución, spec, plan, tareas) y después el código. Cada commit cita su tarea (T07, T25…).</div>
+  </div>
+</section>
+
+</main>
+<footer>GameLog · proyecto final del trimestre · 2026</footer>
+
+<script>
+const NODOS = {
+  nav:      { x: 500, y: 60,  t: "Navegador",     s: "tu PC o móvil" },
+  vercel:   { x: 150, y: 60,  t: "Vercel",        s: "frontend React" },
+  backend:  { x: 330, y: 250, t: "Backend",       s: "Spring Boot · Render" },
+  agente:   { x: 710, y: 250, t: "Agente IA",     s: "CrewAI · Render" },
+  postgres: { x: 150, y: 430, t: "PostgreSQL",    s: "base de datos · Render" },
+  worker:   { x: 430, y: 430, t: "Worker",        s: "Cloudflare" },
+  brevo:    { x: 660, y: 430, t: "Brevo",         s: "envío de correo" },
+  gemini:   { x: 880, y: 430, t: "Gemini",        s: "LLM de Google" },
+  bandeja:  { x: 660, y: 570, t: "Bandeja",       s: "correo del jugador" }
+};
+const ARISTAS = [
+  ["nav","vercel"], ["nav","backend"], ["nav","agente"], ["backend","postgres"],
+  ["backend","worker"], ["agente","backend"], ["agente","gemini"], ["worker","brevo"], ["brevo","bandeja"]
+];
+
+const INFO = {
+  nav: { p: "Cliente", h: "Navegador",
+    d: "<p>Donde corre la app React después de descargarla de Vercel. Todo lo que ves y tocas pasa aquí.</p><ul><li>Pide datos al backend y al agente con <code>fetch()</code>.</li><li>Guarda el jugador que entró para no pedir el email otra vez.</li></ul>" },
+  vercel: { p: "Vercel · hosting estático + CDN", h: "Frontend (React + Vite)",
+    d: "<p>Vercel <b>no ejecuta lógica tuya</b>: guarda los archivos ya compilados (HTML, CSS, JS) y los entrega rápido desde servidores en todo el mundo.</p><ul><li><code>vercel --prod</code> sube el código y corre <code>vite build</code>.</li><li><code>VITE_API_URL</code> y <code>VITE_AGENT_URL</code> se meten en el JS al compilar: así el frontend sabe a quién llamar.</li><li>Pantallas: Entrar, Biblioteca, Estadísticas, Asistente.</li></ul>" },
+  backend: { p: "Render · contenedor Docker", h: "Backend (Spring Boot 3, Java 21)",
+    d: "<p>El cerebro de la app y el <b>único</b> que habla con la base de datos.</p><ul><li><code>controller</code>: recibe la petición HTTP y valida el JSON.</li><li><code>service</code>: reglas. Si un juego pasa a TERMINADO, avisa al Worker.</li><li><code>repository</code>: JPA traduce a SQL.</li><li>CORS: solo acepta llamadas del dominio de Vercel.</li><li><code>NotificacionClient</code> llama al Worker con <code>@Async</code>: si el correo falla, el guardado no falla.</li></ul>" },
+  postgres: { p: "Render · base de datos gestionada", h: "PostgreSQL",
+    d: "<p>Guarda los datos de forma permanente.</p><ul><li><code>jugador(id, nombre, email, creado_en)</code></li><li><code>juego(id, jugador_id, titulo, plataforma, genero, estado, horas_jugadas, puntuacion, resena, …)</code></li><li>Estados: PENDIENTE, JUGANDO, TERMINADO, ABANDONADO.</li></ul>" },
+  worker: { p: "Cloudflare Workers · serverless", h: "Worker gamelog-notify",
+    d: "<p>Una función que <b>solo existe mientras atiende una petición</b>: no hay servidor encendido esperando.</p><ul><li>Recibe <code>POST /notify</code> con el header <code>X-Notify-Secret</code>. Sin él responde 401.</li><li>Según el tipo (<code>BIENVENIDA</code> o <code>JUEGO_TERMINADO</code>) arma el HTML del correo.</li><li>Llama a la API de Brevo con <code>BREVO_API_KEY</code>.</li><li>Se publica con <code>wrangler deploy</code>.</li></ul>" },
+  brevo: { p: "Servicio externo · API de correo", h: "Brevo",
+    d: "<p>Entrega el correo de verdad. El Worker le pasa destinatario, asunto y HTML; Brevo lo envía desde el remitente verificado.</p><ul><li>Plan gratis: 300 correos al día.</li><li>Puede caer en spam: revisa esa carpeta en la demo.</li></ul>" },
+  bandeja: { p: "Destino", h: "Bandeja de entrada",
+    d: "<p>El correo del jugador. Llega uno al registrarse y otro al terminar un juego.</p>" },
+  agente: { p: "Render · contenedor Docker", h: "Agente IA (CrewAI + FastAPI)",
+    d: "<p>Un servidor Python con <code>POST /chat</code> y <code>/health</code>.</p><ul><li>Crea un <code>Agent</code> \"asistente gamer\" y una <code>Task</code> con tu pregunta.</li><li>Tiene 3 herramientas de solo lectura: <code>ver_backlog</code>, <code>estadisticas_jugador</code>, <code>buscar_juego</code>.</li><li>Cada herramienta hace un GET al backend. <b>Nunca toca la BD.</b></li><li>Las herramientas se ligan al jugador en el servidor: el LLM no puede pedir datos de otro.</li></ul>" },
+  gemini: { p: "Google AI Studio · free tier", h: "Gemini 2.5 Flash",
+    d: "<p>El modelo de lenguaje. Entiende la pregunta, <b>decide qué herramienta usar</b> y redacta la respuesta.</p><ul><li>No conoce tus juegos: solo ve lo que le devuelven las herramientas.</li><li>Key en la variable <code>GEMINI_API_KEY</code> del agente.</li><li>Respaldo si se acaba la cuota: <code>gemini-2.5-flash-lite</code>.</li></ul>" }
+};
+
+const FLUJOS = {
+  carga: { n: "Abrir la página", pasos: [
+    ["nav","vercel","GET /","Escribes <b>gamelog-blue.vercel.app</b>. El navegador pide la página a Vercel."],
+    ["vercel","nav","HTML + JS","Vercel devuelve los archivos compilados desde su CDN. Desde ahora la app React corre en tu navegador."],
+  ]},
+  registro: { n: "Registrarse", pasos: [
+    ["nav","backend","POST /api/jugadores","Llenas nombre y email. React envía el JSON al backend en Render."],
+    ["backend","postgres","INSERT jugador","El controller valida, el service revisa que el email no exista y el repository hace el INSERT."],
+    ["postgres","backend","id = 7","Postgres guarda la fila y devuelve el jugador con su id."],
+    ["backend","nav","201 Created","El backend responde al navegador. Ya estás dentro: no esperó al correo."],
+    ["backend","worker","POST /notify BIENVENIDA","En paralelo (@Async) el backend avisa al Worker con el secreto compartido."],
+    ["worker","brevo","API /smtp/email","El Worker arma el HTML de bienvenida y llama a Brevo."],
+    ["brevo","bandeja","📧 Bienvenida","Brevo entrega el correo en tu bandeja."],
+  ]},
+  terminar: { n: "Terminar un juego", pasos: [
+    ["nav","backend","PUT /api/juegos/12","Cambias el estado a TERMINADO y guardas."],
+    ["backend","postgres","UPDATE juego","El service detecta que el estado pasó a TERMINADO y guarda el cambio."],
+    ["postgres","backend","ok","Postgres confirma."],
+    ["backend","nav","200 OK","La tarjeta se actualiza en pantalla."],
+    ["backend","worker","POST /notify JUEGO_TERMINADO","Por haber terminado el juego, el backend dispara la notificación."],
+    ["worker","brevo","API /smtp/email","El Worker arma el correo de felicitación con el título y las horas."],
+    ["brevo","bandeja","📧 ¡Felicidades!","Llega el correo de felicitación."],
+  ]},
+  asistente: { n: "Preguntar al asistente", pasos: [
+    ["nav","agente","POST /chat","Preguntas: «¿cuántas horas llevo en RPGs?». El frontend envía email y mensaje al agente."],
+    ["agente","gemini","pregunta + herramientas","CrewAI le pasa a Gemini la pregunta y la lista de herramientas disponibles."],
+    ["gemini","agente","usar estadisticas_jugador","Gemini decide qué herramienta necesita. Todavía no sabe la respuesta."],
+    ["agente","backend","GET /estadisticas","La herramienta hace un GET al backend, igual que haría el frontend."],
+    ["backend","postgres","SELECT … GROUP BY","El backend calcula horas por género en la base de datos."],
+    ["postgres","backend","filas","Postgres devuelve los totales."],
+    ["backend","agente","JSON","El backend responde con las estadísticas."],
+    ["agente","gemini","datos reales","CrewAI le entrega a Gemini el resultado de la herramienta."],
+    ["gemini","agente","texto","Gemini redacta: «Llevas 42 h en RPG…»."],
+    ["agente","nav","respuesta","El agente devuelve el texto y aparece en el chat."],
+  ]}
+};
+
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("diagrama");
+const W = 180, H = 62;
+const el = (tag, attrs, padre) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  (padre || svg).appendChild(e);
+  return e;
+};
+
+const lineas = {};
+ARISTAS.forEach(([a, b]) => {
+  lineas[[a, b].sort().join("|")] = el("line", {
+    x1: NODOS[a].x, y1: NODOS[a].y, x2: NODOS[b].x, y2: NODOS[b].y, class: "arista"
+  });
+});
+
+const cajas = {};
+for (const id in NODOS) {
+  const n = NODOS[id];
+  const g = el("g", { class: "nodo", tabindex: 0 });
+  el("rect", { class: "cuerpo", x: n.x - W/2, y: n.y - H/2, width: W, height: H, rx: 4 }, g);
+  el("text", { class: "titulo", x: n.x, y: n.y - 2, "text-anchor": "middle" }, g).textContent = n.t;
+  el("text", { class: "sub", x: n.x, y: n.y + 17, "text-anchor": "middle" }, g).textContent = n.s;
+  g.addEventListener("click", () => mostrarInfo(id));
+  g.addEventListener("keydown", e => { if (e.key === "Enter") mostrarInfo(id); });
+  cajas[id] = g;
+}
+
+const paquete = el("g", { class: "paquete", visibility: "hidden" });
+el("circle", { r: 9 }, paquete);
+const etiqueta = el("text", { y: -16, "text-anchor": "middle" }, paquete);
+
+function mostrarInfo(id) {
+  const i = INFO[id];
+  document.getElementById("detalle").innerHTML =
+    `<div class="plataforma">${i.p}</div><h3>${i.h}</h3>${i.d}`;
+  for (const k in cajas) cajas[k].classList.toggle("elegido", k === id);
+}
+
+let flujo = null, paso = -1, reproduciendo = false, temporizador = null, anim = null;
+
+const botones = document.getElementById("botonesFlujo");
+for (const k in FLUJOS) {
+  const b = document.createElement("button");
+  b.className = "flujo"; b.textContent = FLUJOS[k].n; b.dataset.k = k;
+  b.onclick = () => elegirFlujo(k);
+  botones.appendChild(b);
+}
+
+function elegirFlujo(k) {
+  parar();
+  flujo = FLUJOS[k]; paso = -1;
+  document.querySelectorAll("button.flujo").forEach(b => b.classList.toggle("elegido", b.dataset.k === k));
+  const lista = document.getElementById("listaPasos");
+  lista.innerHTML = "";
+  flujo.pasos.forEach((p, i) => {
+    const li = document.createElement("li");
+    li.textContent = `${NODOS[p[0]].t} → ${NODOS[p[1]].t}: ${p[2]}`;
+    li.onclick = () => { parar(); irA(i); };
+    lista.appendChild(li);
+  });
+  limpiar();
+  document.getElementById("explicacion").innerHTML = `<b>${flujo.n}</b>: ${flujo.pasos.length} pasos. Pulsa Reproducir o Paso siguiente.`;
+  actualizarBotones();
+}
+
+function limpiar() {
+  Object.values(lineas).forEach(l => l.classList.remove("activa"));
+  Object.values(cajas).forEach(c => c.classList.remove("activo"));
+  paquete.setAttribute("visibility", "hidden");
+}
+
+function irA(i, alTerminar) {
+  if (!flujo || i < 0 || i >= flujo.pasos.length) return;
+  paso = i;
+  const [a, b, rotulo, texto] = flujo.pasos[i];
+  limpiar();
+  lineas[[a, b].sort().join("|")].classList.add("activa");
+  cajas[a].classList.add("activo"); cajas[b].classList.add("activo");
+  document.getElementById("explicacion").innerHTML = `<b>Paso ${i + 1} de ${flujo.pasos.length}.</b> ${texto}`;
+  document.querySelectorAll("#listaPasos li").forEach((li, j) => {
+    li.classList.toggle("actual", j === i);
+    li.classList.toggle("hecho", j < i);
+  });
+  etiqueta.textContent = rotulo;
+  mostrarInfo(b);
+  mover(NODOS[a], NODOS[b], alTerminar);
+  actualizarBotones();
+}
+
+function mover(A, B, alTerminar) {
+  cancelAnimationFrame(anim);
+  paquete.setAttribute("visibility", "visible");
+  const dur = 1100, t0 = performance.now();
+  const cuadro = t => {
+    let f = Math.min(1, (t - t0) / dur);
+    f = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+    paquete.setAttribute("transform", `translate(${A.x + (B.x - A.x) * f},${A.y + (B.y - A.y) * f})`);
+    if (f < 1) anim = requestAnimationFrame(cuadro);
+    else if (alTerminar) alTerminar();
+  };
+  anim = requestAnimationFrame(cuadro);
+}
+
+function reproducir() {
+  if (!flujo) elegirFlujo("registro");
+  if (paso >= flujo.pasos.length - 1) paso = -1;
+  reproduciendo = true; actualizarBotones();
+  const siguiente = () => {
+    if (!reproduciendo) return;
+    if (paso >= flujo.pasos.length - 1) { reproduciendo = false; actualizarBotones(); return; }
+    irA(paso + 1, () => { temporizador = setTimeout(siguiente, 1500); });
+  };
+  siguiente();
+}
+
+function parar() {
+  reproduciendo = false;
+  clearTimeout(temporizador);
+  actualizarBotones();
+}
+
+function actualizarBotones() {
+  const btn = document.getElementById("btnPlay");
+  btn.textContent = reproduciendo ? "❚❚ Pausa" : "▶ Reproducir";
+  document.getElementById("btnAtras").disabled = !flujo || paso <= 0;
+  document.getElementById("btnSig").disabled = !flujo || paso >= flujo.pasos.length - 1;
+}
+
+document.getElementById("btnPlay").onclick = () => reproduciendo ? parar() : reproducir();
+document.getElementById("btnSig").onclick = () => { parar(); irA(paso + 1); };
+document.getElementById("btnAtras").onclick = () => { parar(); irA(paso - 1); };
+document.getElementById("btnReset").onclick = () => { if (flujo) elegirFlujo(Object.keys(FLUJOS).find(k => FLUJOS[k] === flujo)); };
+
+actualizarBotones();
+</script>
+</body>
+</html>
