@@ -253,5 +253,10 @@ textarea { resize: vertical; }
 }
 @media (max-width: 520px) {
   .marca { font-size: 0; gap: 0; }
+  /* La barra no cabe en 390 px: menos espacio entre piezas y sin avatar (es decorativo). */
+  .barra-interior { gap: 12px; padding: 0 10px; }
+  .pestanas { gap: 10px; }
+  .pestanas a { font-size: 13px; letter-spacing: 0; }
+  .avatar { display: none; }
   .contenido { padding: 18px 12px 48px; }
 }

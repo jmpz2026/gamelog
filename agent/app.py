@@ -72,7 +72,9 @@ def responder(jugador: dict, mensaje: str) -> str:
             f"El jugador {jugador['nombre']} pregunta: \"{mensaje}\"\n"
             "Usa las herramientas necesarias para responder con datos de su biblioteca. "
             "Si pide una recomendación, elige entre sus juegos PENDIENTES o JUGANDO y explica por qué "
-            "(género que más juega, puntuaciones que dio). Responde en español, en tono cercano."
+            "(género que más juega, puntuaciones que dio). Responde en español, en tono cercano, "
+            "hablándole al jugador de tú en segunda persona (\"llevas\", \"terminaste\", \"tu reseña\"). "
+            "Nunca hables en primera persona como si tú hubieras jugado o escrito sus reseñas."
         ),
         expected_output="Una respuesta breve (máximo 120 palabras) en español, basada solo en los datos obtenidos.",
         agent=asistente,

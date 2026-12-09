@@ -8,6 +8,20 @@ const SUGERENCIAS = [
   "¿Cuáles son mis juegos mejor puntuados?",
 ];
 
+// El modelo responde con markdown simple. Solo se interpretan **negrita** y *cursiva*;
+// el resto queda como texto plano (React lo escapa, no se inyecta HTML).
+function conFormato(texto) {
+  return texto.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/g).map((trozo, i) => {
+    if (trozo.startsWith("**") && trozo.endsWith("**") && trozo.length > 4) {
+      return <strong key={i}>{trozo.slice(2, -2)}</strong>;
+    }
+    if (trozo.startsWith("*") && trozo.endsWith("*") && trozo.length > 2) {
+      return <em key={i}>{trozo.slice(1, -1)}</em>;
+    }
+    return trozo;
+  });
+}
+
 // HU-08: chat con el agente IA (CrewAI). El agente solo lee la biblioteca.
 export default function Asistente() {
   const { jugador } = useSesion();
@@ -54,7 +68,7 @@ export default function Asistente() {
       <ol className="chat-mensajes" aria-live="polite">
         {mensajes.map((m, i) => (
           <li key={i} className={`burbuja burbuja-${m.de}`}>
-            {m.texto}
+            {m.de === "asistente" ? conFormato(m.texto) : m.texto}
           </li>
         ))}
         {pensando && (
