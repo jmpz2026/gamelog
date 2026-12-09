@@ -156,11 +156,12 @@
 <!-- 6 -->
 <section class="slide" data-sec="arq">
   <h2><small>Backend</small>API REST con Spring Boot 3 y Java 21</h2>
-  <pre>POST   /api/jugadores                      <span class="c"># registro, correo de bienvenida</span>
+  <pre>GET    /api/catalogo?q=&amp;genero=           <span class="c"># los 32 juegos fijos</span>
+POST   /api/jugadores                      <span class="c"># registro, correo de bienvenida</span>
 GET    /api/jugadores?email=               <span class="c"># entrar</span>
 GET    /api/jugadores/{id}/juegos          <span class="c"># backlog, filtros estado y género</span>
-POST   /api/jugadores/{id}/juegos          <span class="c"># agregar juego</span>
-PUT    /api/juegos/{id}                    <span class="c"># editar; TERMINADO envía correo</span>
+POST   /api/jugadores/{id}/juegos          <span class="c"># agregar {catalogoId}; 409 si ya está</span>
+PUT    /api/juegos/{id}                    <span class="c"># estado, horas, nota, reseña; TERMINADO envía correo</span>
 DELETE /api/juegos/{id}                    <span class="c"># borrar</span>
 GET    /api/jugadores/{id}/estadisticas    <span class="c"># horas por género, top</span>
 GET    /api/jugadores/{id}/juegos/buscar   <span class="c"># la usa el agente</span></pre>
@@ -183,7 +184,7 @@ GET    /api/jugadores/{id}/juegos/buscar   <span class="c"># la usa el agente</s
   <h2><small>Demo en vivo</small>Recorrido de punta a punta</h2>
   <ul>
     <li>Registrarse con un correo real y mostrar el correo de bienvenida.</li>
-    <li>Agregar varios juegos a la biblioteca y filtrar por estado.</li>
+    <li>Abrir el Catálogo, agregar juegos a la biblioteca y filtrar por estado.</li>
     <li>Marcar un juego como TERMINADO y mostrar el correo de felicitación.</li>
     <li>Abrir Estadísticas: horas por género y logros.</li>
     <li>Preguntar al asistente: «¿Qué juego de mi backlog empiezo?»</li>

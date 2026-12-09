@@ -16,8 +16,8 @@ Derivadas de `plan.md`. Siguen la numeración de la spec 001. Cada commit cita s
 - [x] T39 Formulario de edición con datos fijos de solo lectura; quitar el alta manual
 
 ## Fase 3 — Verificación y despliegue
-- [ ] T40 Prueba local de punta a punta (backend, frontend, agente) y `scripts/demo.sh` con `catalogoId`
-- [ ] T41 Despliegue: backend en Render, frontend en Vercel; recargar datos de demo en producción
+- [x] T40 Prueba local de punta a punta (backend, frontend, agente) y `scripts/demo.sh` con `catalogoId`
+- [x] T41 Despliegue: backend en Render, frontend en Vercel; recargar datos de demo en producción
 
 ## Fase 4 — Documentación
-- [ ] T42 `arquitectura.html`, `slides.html` y `README.md` con el catálogo
+- [x] T42 `arquitectura.html`, `slides.html` y `README.md` con el catálogo

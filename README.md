@@ -37,8 +37,9 @@
 
 **GameLog** es un backlog gamer personal con el aspecto de la biblioteca de Steam.
 
+- 🛒 **Catálogo** de 32 juegos con su carátula de Steam: buscas, filtras por género y lo agregas a tu biblioteca.
 - 📚 **Biblioteca** con portadas, filtrada por estado: *Pendiente*, *Jugando*, *Terminado* y *Abandonado*.
-- ✏️ **Ficha de cada juego** con horas, puntuación del 1 al 10 y reseña.
+- ✏️ **Ficha de cada juego**: título, plataforma, género y año vienen del catálogo y no se editan; tú registras estado, horas, puntuación del 1 al 10, reseña y portada propia.
 - 📊 **Estadísticas**: horas totales, horas por género, mejores puntuados y logros.
 - ✉️ **Correos automáticos** al registrarte y cada vez que terminas un juego.
 - 🤖 **Asistente con IA** (CrewAI + Gemini) que responde con tus datos reales: cuántas horas llevas, qué terminaste y qué te conviene empezar.
@@ -141,8 +142,9 @@ El proyecto se escribió primero como especificación y después como código. E
 | [`specs/001-gamelog/spec.md`](specs/001-gamelog/spec.md) | **Qué** hace: 8 historias de usuario (HU-01 a HU-08) con criterios de aceptación, sin hablar de tecnología. |
 | [`specs/001-gamelog/plan.md`](specs/001-gamelog/plan.md) | **Cómo**: arquitectura, modelo de datos y contratos de la API. |
 | [`specs/001-gamelog/tasks.md`](specs/001-gamelog/tasks.md) | Tareas numeradas (T01-T32). Cada commit cita su tarea, por ejemplo `T02-T11`. |
+| [`specs/002-catalogo/`](specs/002-catalogo/spec.md) | Segunda spec: catálogo predefinido (HU-09 y HU-10, HU-03 y HU-05 reescritas) con su plan y tareas T33-T42. |
 
-Historias de usuario: registrarse, entrar, agregar un juego, ver la biblioteca, editar y borrar,
+Historias de usuario: registrarse, entrar, ver el catálogo, agregar un juego desde el catálogo, ver la biblioteca, editar tu progreso y borrar,
 recibir un correo al terminar un juego, ver estadísticas y preguntar al asistente.
 
 ## API REST
@@ -151,12 +153,14 @@ Base: `/api`. Todas las respuestas son JSON. Los errores devuelven `{"error": "m
 
 | Método | Ruta | Descripción | HU |
 |---|---|---|---|
+| `GET` | `/catalogo?q=&genero=` | Catálogo de juegos fijos, con búsqueda y filtro | 09 |
+| `GET` | `/catalogo/{id}` | Un juego del catálogo | 09 |
 | `POST` | `/jugadores` | Registro (`{nombre, email}`) y correo de bienvenida | 01 |
 | `GET` | `/jugadores?email=` | Entrar con el email | 02 |
 | `GET` | `/jugadores/{id}/juegos?estado=&genero=` | Biblioteca, con filtros | 04 |
-| `POST` | `/jugadores/{id}/juegos` | Agregar un juego | 03 |
+| `POST` | `/jugadores/{id}/juegos` | Agregar desde el catálogo (`{catalogoId, estado?, horasJugadas?}`); 409 si ya está | 03, 10 |
 | `GET` | `/juegos/{id}` | Detalle de un juego | 05 |
-| `PUT` | `/juegos/{id}` | Editar; si pasa a `TERMINADO` envía un correo | 05, 06 |
+| `PUT` | `/juegos/{id}` | Editar estado, horas, puntuación, reseña y portada; título, plataforma y género se ignoran. Si pasa a `TERMINADO` envía un correo | 05, 06 |
 | `DELETE` | `/juegos/{id}` | Borrar | 05 |
 | `GET` | `/jugadores/{id}/estadisticas` | Horas, géneros, mejores puntuados y logros | 07 |
 | `GET` | `/jugadores/{id}/juegos/buscar?titulo=` | Búsqueda por título | 08 |
@@ -171,7 +175,9 @@ curl -X POST $API/jugadores -H 'Content-Type: application/json' \
      -d '{"nombre":"Ana","email":"ana@correo.com"}'
 
 curl -X POST $API/jugadores/1/juegos -H 'Content-Type: application/json' \
-     -d '{"titulo":"Hades","plataforma":"PC","genero":"Roguelike","estado":"JUGANDO","horasJugadas":12}'
+     -d '{"catalogoId":1,"estado":"JUGANDO","horasJugadas":12}'
+
+curl "$API/catalogo?genero=RPG"
 
 curl $API/jugadores/1/estadisticas
 ```

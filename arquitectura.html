@@ -141,7 +141,7 @@
     <tbody>
       <tr><td><b>Frontend</b></td><td>Vercel</td><td>React + Vite</td><td>La interfaz: biblioteca, estadísticas, asistente. Corre en el navegador y llama al backend y al agente con <code>fetch()</code>.</td></tr>
       <tr><td><b>Backend</b></td><td>Render (Docker)</td><td>Spring Boot 3, Java 21</td><td>API REST. Valida, aplica las reglas y es el único que lee y escribe en la base de datos.</td></tr>
-      <tr><td><b>Base de datos</b></td><td>Render</td><td>PostgreSQL</td><td>Guarda las tablas <code>jugador</code> y <code>juego</code>.</td></tr>
+      <tr><td><b>Base de datos</b></td><td>Render</td><td>PostgreSQL</td><td>Guarda las tablas <code>jugador</code>, <code>catalogo_juego</code> (los 32 juegos fijos) y <code>biblioteca</code> (los juegos de cada jugador).</td></tr>
       <tr><td><b>Worker</b></td><td>Cloudflare</td><td>TypeScript (Wrangler)</td><td>Función serverless: recibe <code>POST /notify</code>, arma el HTML del correo y se lo pasa a Brevo.</td></tr>
       <tr><td><b>Brevo</b></td><td>Servicio externo</td><td>API de correo</td><td>Entrega el correo en la bandeja del jugador.</td></tr>
       <tr><td><b>Agente IA</b></td><td>Render (Docker)</td><td>Python, CrewAI, FastAPI</td><td>Recibe preguntas en <code>POST /chat</code>, usa 3 herramientas que leen el backend y responde en español.</td></tr>
@@ -202,11 +202,11 @@ const INFO = {
   nav: { p: "Cliente", h: "Navegador",
     d: "<p>Donde corre la app React después de descargarla de Vercel. Todo lo que ves y tocas pasa aquí.</p><ul><li>Pide datos al backend y al agente con <code>fetch()</code>.</li><li>Guarda el jugador que entró para no pedir el email otra vez.</li></ul>" },
   vercel: { p: "Vercel · hosting estático + CDN", h: "Frontend (React + Vite)",
-    d: "<p>Vercel <b>no ejecuta lógica tuya</b>: guarda los archivos ya compilados (HTML, CSS, JS) y los entrega rápido desde servidores en todo el mundo.</p><ul><li><code>vercel --prod</code> sube el código y corre <code>vite build</code>.</li><li><code>VITE_API_URL</code> y <code>VITE_AGENT_URL</code> se meten en el JS al compilar: así el frontend sabe a quién llamar.</li><li>Pantallas: Entrar, Biblioteca, Estadísticas, Asistente.</li></ul>" },
+    d: "<p>Vercel <b>no ejecuta lógica tuya</b>: guarda los archivos ya compilados (HTML, CSS, JS) y los entrega rápido desde servidores en todo el mundo.</p><ul><li><code>vercel --prod</code> sube el código y corre <code>vite build</code>.</li><li><code>VITE_API_URL</code> y <code>VITE_AGENT_URL</code> se meten en el JS al compilar: así el frontend sabe a quién llamar.</li><li>Pantallas: Entrar, Biblioteca, Catálogo, Estadísticas, Asistente.</li></ul>" },
   backend: { p: "Render · contenedor Docker", h: "Backend (Spring Boot 3, Java 21)",
-    d: "<p>El cerebro de la app y el <b>único</b> que habla con la base de datos.</p><ul><li><code>controller</code>: recibe la petición HTTP y valida el JSON.</li><li><code>service</code>: reglas. Si un juego pasa a TERMINADO, avisa al Worker.</li><li><code>repository</code>: JPA traduce a SQL.</li><li>CORS: solo acepta llamadas del dominio de Vercel.</li><li><code>NotificacionClient</code> llama al Worker con <code>@Async</code>: si el correo falla, el guardado no falla.</li></ul>" },
+    d: "<p>El cerebro de la app y el <b>único</b> que habla con la base de datos.</p><ul><li><code>controller</code>: recibe la petición HTTP y valida el JSON.</li><li><code>service</code>: reglas. Si un juego pasa a TERMINADO, avisa al Worker. Título, plataforma y género vienen del catálogo y el jugador no los puede cambiar.</li><li><code>CatalogoSeeder</code>: al arrancar carga los 32 juegos si la tabla está vacía.</li><li><code>repository</code>: JPA traduce a SQL.</li><li>CORS: solo acepta llamadas del dominio de Vercel.</li><li><code>NotificacionClient</code> llama al Worker con <code>@Async</code>: si el correo falla, el guardado no falla.</li></ul>" },
   postgres: { p: "Render · base de datos gestionada", h: "PostgreSQL",
-    d: "<p>Guarda los datos de forma permanente.</p><ul><li><code>jugador(id, nombre, email, creado_en)</code></li><li><code>juego(id, jugador_id, titulo, plataforma, genero, estado, horas_jugadas, puntuacion, resena, …)</code></li><li>Estados: PENDIENTE, JUGANDO, TERMINADO, ABANDONADO.</li></ul>" },
+    d: "<p>Guarda los datos de forma permanente.</p><ul><li><code>jugador(id, nombre, email, creado_en)</code></li><li><code>catalogo_juego(id, titulo, plataforma, genero, anio, portada_url)</code>: fijo, lo carga el backend.</li><li><code>biblioteca(id, jugador_id, catalogo_id, estado, horas_jugadas, puntuacion, resena, portada_url)</code>: lo que edita el jugador. Un juego no se repite en la misma biblioteca.</li><li>Estados: PENDIENTE, JUGANDO, TERMINADO, ABANDONADO.</li></ul>" },
   worker: { p: "Cloudflare Workers · serverless", h: "Worker gamelog-notify",
     d: "<p>Una función que <b>solo existe mientras atiende una petición</b>: no hay servidor encendido esperando.</p><ul><li>Recibe <code>POST /notify</code> con el header <code>X-Notify-Secret</code>. Sin él responde 401.</li><li>Según el tipo (<code>BIENVENIDA</code> o <code>JUEGO_TERMINADO</code>) arma el HTML del correo.</li><li>Llama a la API de Brevo con <code>BREVO_API_KEY</code>.</li><li>Se publica con <code>wrangler deploy</code>.</li></ul>" },
   brevo: { p: "Servicio externo · API de correo", h: "Brevo",
@@ -233,9 +233,17 @@ const FLUJOS = {
     ["worker","brevo","API /smtp/email","El Worker arma el HTML de bienvenida y llama a Brevo."],
     ["brevo","bandeja","📧 Bienvenida","Brevo entrega el correo en tu bandeja."],
   ]},
+  agregar: { n: "Agregar desde el catálogo", pasos: [
+    ["nav","backend","GET /api/catalogo","Abres la pestaña Catálogo. React pide los 32 juegos con su portada."],
+    ["backend","postgres","SELECT catalogo_juego","El backend lee el catálogo fijo."],
+    ["backend","nav","JSON","Ves la grilla de portadas con búsqueda y filtro por género."],
+    ["nav","backend","POST /api/jugadores/7/juegos","Pulsas «+ Agregar». Solo se envía <code>catalogoId</code>: el título no lo escribe el jugador."],
+    ["backend","postgres","INSERT biblioteca","El service revisa que no esté ya en tu biblioteca (si está, responde 409) y guarda la fila."],
+    ["backend","nav","201 Created","La tarjeta cambia a «En tu biblioteca»."],
+  ]},
   terminar: { n: "Terminar un juego", pasos: [
-    ["nav","backend","PUT /api/juegos/12","Cambias el estado a TERMINADO y guardas."],
-    ["backend","postgres","UPDATE juego","El service detecta que el estado pasó a TERMINADO y guarda el cambio."],
+    ["nav","backend","PUT /api/juegos/12","Cambias el estado a TERMINADO, las horas y la puntuación, y guardas. Título, plataforma y género son de solo lectura."],
+    ["backend","postgres","UPDATE biblioteca","El service detecta que el estado pasó a TERMINADO y guarda el cambio."],
     ["postgres","backend","ok","Postgres confirma."],
     ["backend","nav","200 OK","La tarjeta se actualiza en pantalla."],
     ["backend","worker","POST /notify JUEGO_TERMINADO","Por haber terminado el juego, el backend dispara la notificación."],
