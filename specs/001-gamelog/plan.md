@@ -8,24 +8,24 @@ Describe CÓMO se implementa `spec.md`. Respeta `../constitution.md`.
  Navegador
     │
     ▼
- Frontend React + Vite ──────────────► Agente IA (CrewAI + FastAPI)  ── Railway
+ Frontend React + Vite ──────────────► Agente IA (CrewAI + FastAPI)  ── Render
  (Vercel)          │                         │  herramientas GET
                    │ REST/JSON               ▼
-                   └───────────────► Backend Spring Boot 3  ── Railway
+                   └───────────────► Backend Spring Boot 3  ── Render
                                        │            │ POST /notify (asíncrono)
                                        ▼            ▼
                                   PostgreSQL     Worker Cloudflare ──► API de Brevo ──► correo
-                                  (Railway)      (gamelog-notify)
+                                  (Render)       (gamelog-notify)
 ```
 
 ## Tecnologías
 | Pieza | Tecnología | Despliegue (CLI) |
 |---|---|---|
 | Frontend | React 18 + Vite, CSS propio | `vercel --prod` |
-| Backend | Java 21, Spring Boot 3 (Web, Data JPA, Validation), Maven | `railway up` (Dockerfile) |
-| Base de datos | PostgreSQL 16 | `railway add --database postgres` |
+| Backend | Java 21, Spring Boot 3 (Web, Data JPA, Validation), Maven | `render services create --runtime docker --plan free` (Dockerfile) |
+| Base de datos | PostgreSQL 16 | `render postgres create --plan free` |
 | Notificaciones | Cloudflare Worker (TypeScript) + Brevo API | `wrangler deploy` |
-| Agente IA | Python 3.12, CrewAI, FastAPI, Gemini `gemini/gemini-2.5-flash` | `railway up` (Dockerfile) |
+| Agente IA | Python 3.12, CrewAI, FastAPI, Gemini `gemini/gemini-2.5-flash` | `render services create --runtime docker --plan free` (Dockerfile) |
 
 ## Modelo de datos
 

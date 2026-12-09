@@ -26,7 +26,7 @@ Si una decisión choca con un principio, se cambia la decisión o se enmienda es
 - No se usa ningún servicio de pago. LLM: Google Gemini (free tier). Correo: Brevo (free tier).
 
 ## 6. Despliegue por CLI
-- Todo se despliega con la CLI de su plataforma (Railway, Cloudflare Wrangler, Vercel), nunca desde el panel web.
+- Todo se despliega con la CLI de su plataforma (Render, Cloudflare Wrangler, Vercel), nunca desde el panel web.
 - Los comandos quedan documentados en el README.
 
 ## 7. Las notificaciones no rompen el flujo

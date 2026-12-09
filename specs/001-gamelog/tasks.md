@@ -36,13 +36,14 @@ Responsable: **A** = backend, BD y worker · **B** = frontend y agente.
 - [x] T22 Proyecto Python (venv, `requirements.txt`, `.env.example`, Dockerfile)
 - [x] T23 Herramientas `ver_backlog`, `estadisticas_jugador`, `buscar_juego`
 - [x] T24 Agente + `POST /chat` + `GET /health` con FastAPI y CORS
-- [ ] T25 Prueba de las 3 preguntas de HU-08 CA1
+- [x] T25 Prueba de las 3 preguntas de HU-08 CA1
 
 ## Fase 5 — Despliegue por CLI (A+B)
-- [ ] T26 Railway: proyecto, PostgreSQL, servicio backend, variables, dominio
-- [ ] T27 Cloudflare: secretos y `wrangler deploy`
-- [ ] T28 Railway: servicio agente, variables, dominio
-- [ ] T29 Vercel: variables y `vercel --prod`; agregar el dominio a `CORS_ORIGINS`
+Railway se cambió por Render (la prueba gratis de Railway venció; Render tiene capa gratis).
+- [x] T26 Render: PostgreSQL gratis y servicio backend (Docker), variables
+- [x] T27 Cloudflare: secretos y `wrangler deploy`
+- [x] T28 Render: servicio agente (Docker), variables
+- [x] T29 Vercel: variables y `vercel --prod`; agregar el dominio a `CORS_ORIGINS`
 - [ ] T30 Prueba punta a punta en producción (HU-01 a HU-08)
 
 ## Fase 6 — Entrega
