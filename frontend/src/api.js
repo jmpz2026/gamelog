@@ -1,4 +1,4 @@
-// Cliente HTTP del backend y del agente. Contrato en specs/001-gamelog/plan.md.
+// Cliente HTTP del backend y del agente. Contrato en specs/001-gamelog/plan.md y specs/002-catalogo/plan.md.
 
 const API = (import.meta.env.VITE_API_URL || "http://localhost:8080").replace(/\/$/, "");
 const AGENTE = (import.meta.env.VITE_AGENT_URL || "http://localhost:8000").replace(/\/$/, "");
@@ -30,7 +30,8 @@ export const api = {
   entrar: (email) => pedir(`${API}/api/jugadores?email=${encodeURIComponent(email)}`),
   juegos: (jugadorId) => pedir(`${API}/api/jugadores/${jugadorId}/juegos`),
   juego: (id) => pedir(`${API}/api/juegos/${id}`),
-  crearJuego: (jugadorId, datos) => pedir(`${API}/api/jugadores/${jugadorId}/juegos`, json("POST", datos)),
+  catalogo: () => pedir(`${API}/api/catalogo`),
+  agregarJuego: (jugadorId, catalogoId) => pedir(`${API}/api/jugadores/${jugadorId}/juegos`, json("POST", { catalogoId })),
   editarJuego: (id, datos) => pedir(`${API}/api/juegos/${id}`, json("PUT", datos)),
   borrarJuego: (id) => pedir(`${API}/api/juegos/${id}`, { method: "DELETE" }),
   estadisticas: (jugadorId) => pedir(`${API}/api/jugadores/${jugadorId}/estadisticas`),

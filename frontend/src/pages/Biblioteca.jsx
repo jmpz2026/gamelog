@@ -83,7 +83,7 @@ export default function Biblioteca() {
                 <option key={g} value={g}>{g}</option>
               ))}
             </select>
-            <button className="boton-accion" onClick={() => navegar("/juego/nuevo")}>
+            <button className="boton-accion" onClick={() => navegar("/catalogo")}>
               Agregar juego
             </button>
           </div>
@@ -92,8 +92,8 @@ export default function Biblioteca() {
         {juegos.length === 0 ? (
           <div className="vacio">
             <h2>Tu biblioteca está vacía</h2>
-            <p>Agrega el juego que estás jugando ahora y después los que tienes pendientes.</p>
-            <button className="boton-accion" onClick={() => navegar("/juego/nuevo")}>Agregar mi primer juego</button>
+            <p>Busca en el catálogo el juego que estás jugando ahora y agrégalo.</p>
+            <button className="boton-accion" onClick={() => navegar("/catalogo")}>Explorar el catálogo</button>
           </div>
         ) : visibles.length === 0 ? (
           <p className="vacio-filtro">Ningún juego coincide con estos filtros.</p>

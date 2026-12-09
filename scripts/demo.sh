@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Carga una biblioteca de demostración (12 juegos con portada) en GameLog.
+# Carga una biblioteca de demostración (12 juegos del catálogo) en GameLog.
 # Es idempotente: si el jugador o un juego ya existen, los actualiza en vez de duplicarlos.
 #
 # Uso:  ./scripts/demo.sh <URL_API> <email> [nombre]
@@ -12,22 +12,21 @@ API="${1:?Falta la URL del backend}"; API="${API%/}/api"
 EMAIL="${2:?Falta el email}"
 NOMBRE="${3:-Jugador Demo}"
 H='Content-Type: application/json'
-PORTADA='https://cdn.cloudflare.steamstatic.com/steam/apps/%s/library_600x900_2x.jpg'
 
-# titulo | plataforma | genero | estado | horas | puntuacion | appid de Steam | reseña
+# titulo exacto del catálogo | estado | horas | puntuacion | reseña
 JUEGOS=$(cat <<'EOF'
-Hollow Knight|PC|Metroidvania|TERMINADO|45|9|367520|Obra maestra. El mejor metroidvania que he jugado.
-Celeste|Switch|Plataformas|TERMINADO|18|10|504230|Difícil y precioso; la música es increíble.
-Portal 2|PC|Puzzle|TERMINADO|12|9|620|El cooperativo con un amigo es lo mejor.
-Vampire Survivors|PC|Roguelike|TERMINADO|25|8|1794680|Cinco minutos más... y se fue la noche.
-Elden Ring|PS5|RPG|JUGANDO|80||1245620|
-Hades|PC|Roguelike|JUGANDO|22||1145360|
-Stardew Valley|Switch|Simulación|JUGANDO|60||413150|
-Dead Cells|PC|Roguelike|ABANDONADO|9|6|588650|Me cansé del farmeo.
-Cyberpunk 2077|PC|RPG|PENDIENTE|0||1091500|
-Disco Elysium|PC|RPG|PENDIENTE|0||632470|
-The Witcher 3|PC|RPG|PENDIENTE|0||292030|
-Terraria|PC|Sandbox|PENDIENTE|3||105600|
+Hollow Knight|TERMINADO|45|9|Obra maestra. El mejor metroidvania que he jugado.
+Celeste|TERMINADO|18|10|Difícil y precioso; la música es increíble.
+Portal 2|TERMINADO|12|9|El cooperativo con un amigo es lo mejor.
+Vampire Survivors|TERMINADO|25|8|Cinco minutos más... y se fue la noche.
+Elden Ring|JUGANDO|80||
+Hades|JUGANDO|22||
+Stardew Valley|JUGANDO|60||
+Dead Cells|ABANDONADO|9|6|Me cansé del farmeo.
+Cyberpunk 2077|PENDIENTE|0||
+Disco Elysium|PENDIENTE|0||
+The Witcher 3: Wild Hunt|PENDIENTE|0||
+Terraria|PENDIENTE|3||
 EOF
 )
 
@@ -44,25 +43,32 @@ else
   echo "Jugador existente (id $ID)"
 fi
 
-LISTA=$(curl -s "$API/jugadores/$ID/juegos")
+# Un objeto JSON por línea para poder buscar con grep.
+CATALOGO=$(curl -s "$API/catalogo" | sed 's/},{/}\n{/g')
+LISTA=$(curl -s "$API/jugadores/$ID/juegos" | sed 's/},{/}\n{/g')
 # El cuerpo va por archivo: en Git Bash de Windows los argumentos de curl pierden las tildes.
 TMP=$(mktemp); trap 'rm -f "$TMP"' EXIT
 
-while IFS='|' read -r titulo plataforma genero estado horas nota appid resena; do
+while IFS='|' read -r titulo estado horas nota resena; do
   [ -z "$titulo" ] && continue
-  portada=$(printf "$PORTADA" "$appid")
+  cat_id=$(echo "$CATALOGO" | grep -F "\"titulo\":\"$titulo\"" | grep -oE '"id":[0-9]+' | head -1 | cut -d: -f2 || true)
+  if [ -z "$cat_id" ]; then echo "  ---  no está en el catálogo: $titulo"; continue; fi
+
+  juego_id=$(echo "$LISTA" | grep -F "\"catalogoId\":$cat_id," | grep -oE '^\[?\{"id":[0-9]+' | grep -oE '[0-9]+' || true)
+  if [ -z "$juego_id" ]; then
+    juego_id=$(curl -s -X POST "$API/jugadores/$ID/juegos" -H "$H" -d "{\"catalogoId\":$cat_id}" \
+               | grep -oE '"id":[0-9]+' | head -1 | cut -d: -f2)
+    accion="agregado   "
+  else
+    accion="actualizado"
+  fi
+
   nota_json=${nota:-null}
   resena_json=$([ -n "$resena" ] && printf '"%s"' "$resena" || echo null)
-  printf '{"titulo":"%s","plataforma":"%s","genero":"%s","estado":"%s","horasJugadas":%s,"puntuacion":%s,"portadaUrl":"%s","resena":%s}' \
-    "$titulo" "$plataforma" "$genero" "$estado" "$horas" "$nota_json" "$portada" "$resena_json" > "$TMP"
-  existente=$(echo "$LISTA" | grep -oE "\"id\":[0-9]+,\"titulo\":\"$titulo\"" | grep -oE '[0-9]+' | head -1 || true)
-  if [ -n "$existente" ]; then
-    codigo=$(curl -s -o /dev/null -w '%{http_code}' -X PUT "$API/juegos/$existente" -H "$H" --data-binary "@$TMP")
-    echo "  $codigo  actualizado  $titulo"
-  else
-    codigo=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/jugadores/$ID/juegos" -H "$H" --data-binary "@$TMP")
-    echo "  $codigo  agregado     $titulo"
-  fi
+  printf '{"estado":"%s","horasJugadas":%s,"puntuacion":%s,"resena":%s}' \
+    "$estado" "$horas" "$nota_json" "$resena_json" > "$TMP"
+  codigo=$(curl -s -o /dev/null -w '%{http_code}' -X PUT "$API/juegos/$juego_id" -H "$H" --data-binary "@$TMP")
+  echo "  $codigo  $accion  $titulo"
 done <<< "$JUEGOS"
 
 echo "Listo. Entra en el frontend con $EMAIL."

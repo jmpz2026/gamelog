@@ -1,29 +1,22 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, ESTADOS, NOMBRE_ESTADO } from "../api.js";
-import { useSesion } from "../sesion.jsx";
 import Portada from "../components/Portada.jsx";
 
-const VACIO = {
-  titulo: "",
-  plataforma: "PC",
-  genero: "",
-  estado: "PENDIENTE",
-  horasJugadas: 0,
-  puntuacion: "",
-  resena: "",
-  portadaUrl: "",
-};
+// Datos que el jugador puede cambiar (spec 002, HU-05). El resto viene del catálogo.
+const desdeJuego = (j) => ({
+  estado: j.estado,
+  horasJugadas: j.horasJugadas,
+  puntuacion: j.puntuacion ?? "",
+  resena: j.resena ?? "",
+  portadaUrl: j.portadaPropia ?? "",
+});
 
-const PLATAFORMAS = ["PC", "PlayStation 5", "PlayStation 4", "Xbox Series", "Nintendo Switch", "Móvil"];
-const GENEROS = ["Acción", "Aventura", "RPG", "Shooter", "Estrategia", "Roguelike", "Metroidvania", "Plataformas", "Deportes", "Simulación", "Terror", "Indie"];
-
-// HU-03 y HU-05: crear, editar y borrar un juego. Con id muestra la ficha arriba.
+// HU-05 y HU-06: ficha del juego con sus datos fijos arriba y el progreso del jugador abajo.
 export default function JuegoForm() {
   const { id } = useParams();
-  const { jugador } = useSesion();
   const navegar = useNavigate();
-  const [datos, setDatos] = useState(VACIO);
+  const [datos, setDatos] = useState(null);
   const [original, setOriginal] = useState(null);
   const [error, setError] = useState("");
   const [aviso, setAviso] = useState("");
@@ -31,12 +24,11 @@ export default function JuegoForm() {
   const [confirmarBorrado, setConfirmarBorrado] = useState(false);
 
   useEffect(() => {
-    if (!id) return;
     api
       .juego(id)
       .then((j) => {
         setOriginal(j);
-        setDatos({ ...VACIO, ...j, puntuacion: j.puntuacion ?? "", resena: j.resena ?? "", portadaUrl: j.portadaUrl ?? "" });
+        setDatos(desdeJuego(j));
       })
       .catch((e) => setError(e.message));
   }, [id]);
@@ -46,6 +38,7 @@ export default function JuegoForm() {
   async function guardar(e) {
     e.preventDefault();
     setError("");
+    setAviso("");
     setGuardando(true);
     const cuerpo = {
       ...datos,
@@ -53,15 +46,11 @@ export default function JuegoForm() {
       puntuacion: datos.puntuacion === "" ? null : Number(datos.puntuacion),
     };
     try {
-      if (id) {
-        const j = await api.editarJuego(id, cuerpo);
-        const termino = original?.estado !== "TERMINADO" && j.estado === "TERMINADO";
-        setOriginal(j);
-        setAviso(termino ? "Guardado. ¡Terminaste el juego! Te enviamos un correo de felicitación." : "Cambios guardados.");
-      } else {
-        await api.crearJuego(jugador.id, cuerpo);
-        navegar("/biblioteca");
-      }
+      const j = await api.editarJuego(id, cuerpo);
+      const termino = original.estado !== "TERMINADO" && j.estado === "TERMINADO";
+      setOriginal(j);
+      setDatos(desdeJuego(j));
+      setAviso(termino ? "Guardado. ¡Terminaste el juego! Te enviamos un correo de felicitación." : "Cambios guardados.");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -78,65 +67,55 @@ export default function JuegoForm() {
     }
   }
 
-  if (id && !original && !error) return <p className="cargando pagina">Cargando juego…</p>;
+  if (!original && error) return <p className="aviso-error pagina" role="alert">{error}</p>;
+  if (!original) return <p className="cargando pagina">Cargando juego…</p>;
 
   return (
     <div className="ficha">
-      {original && (
-        <header className="ficha-cabecera">
-          {original.portadaUrl && <div className="ficha-fondo" style={{ backgroundImage: `url("${original.portadaUrl}")` }} aria-hidden="true" />}
-          <div className="ficha-cabecera-interior">
-            <Portada juego={original} className="ficha-portada" />
-            <div>
-              <h1 className="ficha-titulo">{original.titulo}</h1>
-              <p className="ficha-meta">
-                {original.plataforma}, {original.genero}
-              </p>
-              <dl className="ficha-datos">
+      <header className="ficha-cabecera">
+        {original.portadaUrl && <div className="ficha-fondo" style={{ backgroundImage: `url("${original.portadaUrl}")` }} aria-hidden="true" />}
+        <div className="ficha-cabecera-interior">
+          <Portada juego={original} className="ficha-portada" />
+          <div>
+            <h1 className="ficha-titulo">{original.titulo}</h1>
+            <p className="ficha-meta">
+              {original.genero} · {original.anio} · {original.plataforma}
+            </p>
+            <dl className="ficha-datos">
+              <div>
+                <dt>Estado</dt>
+                <dd className={`texto-estado-${original.estado}`}>{NOMBRE_ESTADO[original.estado]}</dd>
+              </div>
+              <div>
+                <dt>{original.estado === "TERMINADO" ? "Te tomó" : "Horas jugadas"}</dt>
+                <dd>{original.horasJugadas} h</dd>
+              </div>
+              <div>
+                <dt>Tu puntuación</dt>
+                <dd>{original.puntuacion ? `${original.puntuacion}/10` : "Sin puntuar"}</dd>
+              </div>
+              {original.fechaFin && (
                 <div>
-                  <dt>Estado</dt>
-                  <dd className={`texto-estado-${original.estado}`}>{NOMBRE_ESTADO[original.estado]}</dd>
+                  <dt>{original.estado === "ABANDONADO" ? "Dejado el" : "Terminado el"}</dt>
+                  <dd>{new Date(original.fechaFin + "T00:00").toLocaleDateString("es")}</dd>
                 </div>
-                <div>
-                  <dt>Horas jugadas</dt>
-                  <dd>{original.horasJugadas} h</dd>
-                </div>
-                <div>
-                  <dt>Tu puntuación</dt>
-                  <dd>{original.puntuacion ? `${original.puntuacion}/10` : "Sin puntuar"}</dd>
-                </div>
-                {original.fechaFin && (
-                  <div>
-                    <dt>{original.estado === "ABANDONADO" ? "Dejado el" : "Terminado el"}</dt>
-                    <dd>{new Date(original.fechaFin + "T00:00").toLocaleDateString("es")}</dd>
-                  </div>
-                )}
-              </dl>
-              {original.resena && <blockquote className="ficha-resena">{original.resena}</blockquote>}
-            </div>
+              )}
+            </dl>
+            {original.resena && <blockquote className="ficha-resena">{original.resena}</blockquote>}
           </div>
-        </header>
-      )}
+        </div>
+      </header>
 
       <section className="panel ficha-form" aria-labelledby="titulo-form">
         <div className="panel-cabecera">
-          <h2 id="titulo-form">{id ? "Editar juego" : "Agregar juego"}</h2>
+          <h2 id="titulo-form">Tu progreso</h2>
           <Link to="/biblioteca" className="boton-texto enlace">Volver a la biblioteca</Link>
         </div>
+        <p className="nota-fija">
+          Título, género, año y plataformas vienen del catálogo y no se pueden cambiar.
+        </p>
 
         <form onSubmit={guardar} className="formulario formulario-doble">
-          <label className="ancho">
-            Título
-            <input value={datos.titulo} onChange={cambiar("titulo")} required maxLength={120} />
-          </label>
-          <label>
-            Plataforma
-            <input value={datos.plataforma} onChange={cambiar("plataforma")} required maxLength={40} list="plataformas" />
-          </label>
-          <label>
-            Género
-            <input value={datos.genero} onChange={cambiar("genero")} required maxLength={40} list="generos" />
-          </label>
           <label>
             Estado
             <select value={datos.estado} onChange={cambiar("estado")}>
@@ -146,7 +125,7 @@ export default function JuegoForm() {
             </select>
           </label>
           <label>
-            Horas jugadas
+            {datos.estado === "TERMINADO" ? "Horas que te tomó terminarlo" : "Horas jugadas"}
             <input type="number" min="0" value={datos.horasJugadas} onChange={cambiar("horasJugadas")} />
           </label>
           <label>
@@ -154,36 +133,32 @@ export default function JuegoForm() {
             <input type="number" min="1" max="10" value={datos.puntuacion} onChange={cambiar("puntuacion")} placeholder="Sin puntuar" />
           </label>
           <label>
-            URL de la portada
-            <input type="url" value={datos.portadaUrl} onChange={cambiar("portadaUrl")} maxLength={500} placeholder="https://…" />
+            Tu portada (URL, opcional)
+            <input type="url" value={datos.portadaUrl} onChange={cambiar("portadaUrl")} maxLength={500} placeholder="Vacío = portada oficial" />
           </label>
           <label className="ancho">
             Reseña
             <textarea value={datos.resena} onChange={cambiar("resena")} maxLength={1000} rows={4} placeholder="¿Qué te pareció?" />
           </label>
 
-          <datalist id="plataformas">{PLATAFORMAS.map((p) => <option key={p} value={p} />)}</datalist>
-          <datalist id="generos">{GENEROS.map((g) => <option key={g} value={g} />)}</datalist>
-
           {error && <p className="aviso-error ancho" role="alert">{error}</p>}
           {aviso && <p className="aviso-ok ancho" role="status">{aviso}</p>}
 
           <div className="acciones ancho">
             <button className="boton-accion" disabled={guardando}>
-              {guardando ? "Guardando…" : id ? "Guardar cambios" : "Agregar a la biblioteca"}
+              {guardando ? "Guardando…" : "Guardar cambios"}
             </button>
-            {id &&
-              (confirmarBorrado ? (
-                <span className="confirmar">
-                  ¿Borrar {original?.titulo}? No se puede deshacer.
-                  <button type="button" className="boton-peligro" onClick={borrar}>Sí, borrar</button>
-                  <button type="button" className="boton-texto" onClick={() => setConfirmarBorrado(false)}>Cancelar</button>
-                </span>
-              ) : (
-                <button type="button" className="boton-borrar" onClick={() => setConfirmarBorrado(true)}>
-                  Borrar juego
-                </button>
-              ))}
+            {confirmarBorrado ? (
+              <span className="confirmar">
+                ¿Quitar {original.titulo} de tu biblioteca? Se pierden tus horas y tu reseña.
+                <button type="button" className="boton-peligro" onClick={borrar}>Sí, quitar</button>
+                <button type="button" className="boton-texto" onClick={() => setConfirmarBorrado(false)}>Cancelar</button>
+              </span>
+            ) : (
+              <button type="button" className="boton-borrar" onClick={() => setConfirmarBorrado(true)}>
+                Quitar de la biblioteca
+              </button>
+            )}
           </div>
         </form>
       </section>
